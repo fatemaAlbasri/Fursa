@@ -33,8 +33,8 @@ src/
 | GET | `/api/auth/me` | header `Authorization: Bearer <token>` | `{ user }` |
 | POST | `/api/auth/forgot-password` | `{ email }` | `{ message }` (same answer whether or not the email exists) |
 | POST | `/api/auth/reset-password` | `{ token, password }` (`token` from the reset link) | `{ message }` |
-| POST | `/api/auth/profile/logout` | header `Authorization: Bearer <token>` | `{ message }`, then the frontend deletes its saved token |
-| PUT | `/api/auth/profile/change-password` | `{ currentPassword, newPassword }` + Bearer token | `{ message }` |
+| POST | `/api/auth/profile/logout` | header `Authorization: Bearer <token>` | `{ message }`; every token of this user stops working (all devices), then the frontend deletes its saved token |
+| PUT | `/api/auth/profile/change-password` | `{ currentPassword, newPassword }` + Bearer token | `{ message, token }`; older tokens stop working, save the new `token` to stay signed in |
 | DELETE | `/api/auth/profile/account` | `{ password }` + Bearer token | `{ message }` (wrong password: `400` with `fields.password`) |
 
 Sign up fields:
@@ -65,6 +65,27 @@ MAIL_FROM="Fursa <you@gmail.com>"
 ```
 
 `change-password` returns `400` with `fields.currentPassword` if the current password is wrong.
+
+### Allowed frontend addresses (CORS)
+
+Browsers may only call the API from the frontend's address. Set it in `.env`:
+
+```
+FRONTEND_URL=http://localhost:5173     # default if not set; in production, your deployed frontend URL
+CORS_ORIGINS=http://localhost:4173,http://127.0.0.1:5173   # optional extra addresses, comma separated
+```
+
+`FRONTEND_URL` is also used in password reset links, so it must be set in production.
+Requests from any other website get no CORS headers and the browser blocks them. Requests without an
+`Origin` header (curl, server-to-server) still work. The frontend's Vite dev server uses `strictPort`,
+so if port 5173 is busy it stops with an error instead of moving to a port the backend doesn't allow.
+
+### Signing out old tokens
+
+Each user has a `token_version` and every token carries it (`tv`). Logout, password change and password reset add 1,
+so all of that user's older tokens get `401` on the next request; other users are not affected.
+Tokens made before this existed have no `tv` and count as version 0.
+On an existing database, run `database/add_token_version.sql` once **before** deploying this code.
 
 Protect a route:
 
