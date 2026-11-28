@@ -41,4 +41,13 @@ const removeFiles = (files) => {
   for (const file of files) fs.unlink(file.path, () => {});
 };
 
-module.exports = { upload, fileUrl, removeFiles, UPLOADS_DIR };
+// Disk path of a saved "/uploads/<folder>/<file>" URL, or null if it isn't one.
+// Only the base name is used, so the path can never leave that folder.
+const storedPath = (url, folder) => {
+  const prefix = `/uploads/${folder}/`;
+  if (typeof url !== 'string' || !url.startsWith(prefix)) return null;
+  const name = path.basename(url);
+  return name ? path.join(UPLOADS_DIR, folder, name) : null;
+};
+
+module.exports = { upload, fileUrl, removeFiles, storedPath, UPLOADS_DIR };
