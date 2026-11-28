@@ -21,6 +21,9 @@ CREATE TABLE users (
   email         VARCHAR(255) NOT NULL UNIQUE,
   password_hash TEXT         NOT NULL,
   role          VARCHAR(10)  NOT NULL CHECK (role IN ('seeker','employer','admin')),
+  -- Every login token carries this number. Logout, password change and reset add 1,
+  -- so all older tokens of this user stop working
+  token_version INTEGER      NOT NULL DEFAULT 0,
   created_at    TIMESTAMPTZ  NOT NULL DEFAULT now()
 );
 

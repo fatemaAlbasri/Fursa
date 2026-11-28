@@ -81,10 +81,12 @@ export default function ChangePassword({ role }) {
 
     setLoading(true)
     try {
-      const { message } = await api('/auth/profile/change-password', {
+      const { message, token } = await api('/auth/profile/change-password', {
         method: 'PUT',
         body: { currentPassword: form.currentPassword, newPassword: form.newPassword }
       })
+      // Older tokens stop working after a password change: keep this device signed in with the new one
+      if (token) localStorage.setItem('token', token)
       // Back to the profile, which shows this message at the top
       navigate(profilePath, {
         state: { notice: { type: 'success', text: `${message}. Use your new password next time you sign in.` } }
