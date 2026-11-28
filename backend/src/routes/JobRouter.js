@@ -28,6 +28,9 @@ router.get('/mine/:id/summary', employer, JobController.getJobSummary)
 // GET /api/jobs/mine/:id/applicants/:appId  (company) 
 router.get('/mine/:id/applicants/:appId', employer, JobController.getOneApplicant)
 
+// GET /api/jobs/mine/:id/applicants/:appId/cv  (company) → the CV file this applicant sent
+router.get('/mine/:id/applicants/:appId/cv', employer, JobController.downloadApplicantCv)
+
 // PATCH /api/jobs/mine/:id/applicants/:appId  { status, reason? }  (company)
 router.patch('/mine/:id/applicants/:appId', employer, JobController.updateOneApplicant)
 
