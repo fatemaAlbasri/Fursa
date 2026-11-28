@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { buildCvView } from '../../jobseeker/utils/cvText.js'
 import { api } from '../../shared/api.js'
+import { fetchFileBlob } from '../../jobseeker/utils/cvOptimizerApi.js'
 import { userInitials } from '../../shared/utils/jobFormat.js'
 import { STATUS_LABELS, avatarColor } from '../data/applicants.js'
 import { ButtonSpinner } from '../../shared/components/Loading.jsx'
@@ -32,11 +33,6 @@ const HISTORY = {
 
 // backend saves interview times in Bahrain time (+03:00)
 const TIME_ZONE = 'Asia/Bahrain'
-
-// uploaded files are served from the server root, not /api
-const SERVER = (
-  import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
-).replace(/\/api\/?$/, '')
 
 // e.g. 9 Oct
 const shortDate = (date) =>
@@ -283,6 +279,37 @@ function ApplicantLoading() {
   )
 }
 
+// PDF preview of the CV the applicant sent. The CV route needs the login token, which an
+// iframe can't send, so the file is fetched first and shown from a temporary blob URL.
+function CvPdfPreview({ path, title }) {
+  const [url, setUrl] = useState('')
+  const [failed, setFailed] = useState(false)
+
+  useEffect(() => {
+    let objectUrl = ''
+    let cancelled = false
+    setUrl('')
+    setFailed(false)
+    fetchFileBlob(path)
+      .then((blob) => {
+        if (cancelled) return
+        objectUrl = URL.createObjectURL(blob)
+        setUrl(objectUrl)
+      })
+      .catch(() => {
+        if (!cancelled) setFailed(true)
+      })
+    return () => {
+      cancelled = true
+      if (objectUrl) URL.revokeObjectURL(objectUrl)
+    }
+  }, [path])
+
+  if (failed) return <p className="field__error" role="alert">Could not download the CV.</p>
+  if (!url) return <p className="apd-muted">Loading CV…</p>
+  return <iframe className="apd-cv__preview" src={url} title={title} />
+}
+
 function ApplicantPage() {
   const { id, appId } = useParams()
 
@@ -389,16 +416,16 @@ function ApplicantPage() {
     return step ? shortDate(step.changed_at) : ''
   }
 
-  const isPdf = /\.pdf$/i.test(a.cv_url || '')
+  const isPdf = /\.pdf$/i.test(a.cv_file_name || '')
+  // signed-in route that only sends this applicant's CV to the company that owns the job
+  const cvPath = `/jobs/mine/${id}/applicants/${appId}/cv`
 
   // word files can't be previewed, so show the text only
   const cvView = !a.cv_text ? 'pdf' : isPdf ? cvTab : 'text'
 
   const downloadCv = async () => {
     try {
-      const res = await fetch(SERVER + a.cv_url)
-      if (!res.ok) throw new Error()
-      const url = URL.createObjectURL(await res.blob())
+      const url = URL.createObjectURL(await fetchFileBlob(cvPath))
       const link = document.createElement('a')
       link.href = url
       link.download = a.cv_file_name || 'cv'
@@ -700,9 +727,8 @@ function ApplicantPage() {
 
             {cvView === 'pdf' &&
               (isPdf ? (
-                <iframe
-                  className="apd-cv__preview"
-                  src={SERVER + a.cv_url}
+                <CvPdfPreview
+                  path={cvPath}
                   title={`CV of ${a.first_name} ${a.last_name}`}
                 />
               ) : (
