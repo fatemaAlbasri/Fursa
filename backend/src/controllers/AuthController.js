@@ -3,7 +3,7 @@ const bcrypt = require('bcryptjs')
 const db = require('../config/db')
 const { sendMail } = require('../config/mailer')
 const { signToken } = require('../middleware/auth')
-const { fileUrl, removeFiles } = require('../middleware/upload')
+const { fileUrl, removeFiles, storedPath } = require('../middleware/upload')
 const { saveParsedCv } = require('../services/cvParser')
 const { rescoreSeeker } = require('../services/matching')
 const { skillIds } = require('../services/skills')
@@ -243,7 +243,8 @@ async function signup(req, res, next) {
     await client.query('COMMIT')
 
     const user = await loadUser(userId)
-    res.status(201).json({ token: signToken(user), user })
+    // a new account starts at token_version 0
+    res.status(201).json({ token: signToken(user, 0), user })
 
     // Read the CV and score the seeker after answering, so sign up doesn't wait for it
     if (role === 'seeker') {
@@ -286,7 +287,7 @@ async function signin(req, res, next) {
     }
 
     const { rows } = await db.query(
-      'SELECT id, password_hash, role FROM users WHERE email = $1',
+      'SELECT id, password_hash, role, token_version FROM users WHERE email = $1',
       [email]
     )
     const found = rows[0]
@@ -303,7 +304,7 @@ async function signin(req, res, next) {
     }
 
     const user = await loadUser(found.id)
-    res.json({ token: signToken(user), user })
+    res.json({ token: signToken(user, found.token_version), user })
   } catch (err) {
     next(err)
   }
@@ -419,10 +420,11 @@ async function resetPassword(req, res, next) {
     }
 
     const hash = await bcrypt.hash(password, 10)
-    await client.query('UPDATE users SET password_hash = $1 WHERE id = $2', [
-      hash,
-      rows[0].user_id
-    ])
+    // +1 token_version: every token made before the reset stops working
+    await client.query(
+      'UPDATE users SET password_hash = $1, token_version = token_version + 1 WHERE id = $2',
+      [hash, rows[0].user_id]
+    )
     await client.query('COMMIT')
 
     res.json({ message: 'Your password was reset. You can sign in now.' })
@@ -463,11 +465,14 @@ async function changePassword(req, res, next) {
     }
 
     const hash = await bcrypt.hash(newPassword, 10)
-    await db.query('UPDATE users SET password_hash = $1 WHERE id = $2', [
-      hash,
-      req.user.id
-    ])
-    res.json({ message: 'Password changed' })
+    // +1 token_version signs out every other device; this device gets a new token below
+    const { rows: updated } = await db.query(
+      `UPDATE users SET password_hash = $1, token_version = token_version + 1
+        WHERE id = $2 RETURNING id, role, token_version`,
+      [hash, req.user.id]
+    )
+    if (!updated[0]) return res.status(401).json({ error: 'Please sign in' })
+    res.json({ message: 'Password changed', token: signToken(updated[0], updated[0].token_version) })
   } catch (err) {
     next(err)
   }
@@ -498,9 +503,34 @@ async function deleteAccount(req, res, next) {
     }
 
     await client.query('BEGIN')
+    // The user's uploaded files (every CV they uploaded, or the company logo), read before the rows go
+    const { rows: files } = await client.query(
+      `SELECT file_url AS url, 'cv' AS folder FROM resumes WHERE seeker_id = $1
+       UNION ALL
+       SELECT logo_url, 'logos' FROM companies WHERE user_id = $1 AND logo_url IS NOT NULL`,
+      [req.user.id]
+    )
     await client.query('DELETE FROM payments WHERE user_id = $1', [req.user.id])
     await client.query('DELETE FROM users WHERE id = $1', [req.user.id])
+    // A file another record still points to is shared: keep it. Checked after the delete,
+    // inside the transaction, so only references that will remain count.
+    const urls = [...new Set(files.map((f) => f.url))]
+    const { rows: stillUsed } = urls.length
+      ? await client.query(
+          `SELECT file_url AS url FROM resumes WHERE file_url = ANY($1::text[])
+           UNION
+           SELECT logo_url FROM companies WHERE logo_url = ANY($1::text[])`,
+          [urls]
+        )
+      : { rows: [] }
     await client.query('COMMIT')
+
+    // Files are removed only after the commit, so a failed delete never loses a file
+    const shared = new Set(stillUsed.map((r) => r.url))
+    const paths = new Set(
+      files.filter((f) => !shared.has(f.url)).map((f) => storedPath(f.url, f.folder)).filter(Boolean)
+    )
+    removeFiles([...paths].map((p) => ({ path: p })))
 
     res.json({ message: 'Your account has been deleted' })
     // Confirmation email, sent after answering: a failed email never undoes the delete
@@ -519,8 +549,14 @@ async function deleteAccount(req, res, next) {
   }
 }
 
-function logout(req, res) {
-  res.json({ message: 'You are logged out' })
+// +1 token_version: this token and every other token of this user stop working (all devices)
+async function logout(req, res, next) {
+  try {
+    await db.query('UPDATE users SET token_version = token_version + 1 WHERE id = $1', [req.user.id])
+    res.json({ message: 'You are logged out' })
+  } catch (err) {
+    next(err)
+  }
 }
 
 // POST /api/auth/signup/check { email, companyName? } → { fields } (empty = both free)
