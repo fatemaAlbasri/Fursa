@@ -3,6 +3,7 @@ const { saveJobEmbedding, rescoreJob, notifyNewMatches } = require('../services/
 const { cleanCvText } = require('../services/cvOptimizer')
 const { skillIds } = require('../services/skills')
 const { inTransaction } = require('../config/transaction')
+const { storedPath } = require('../middleware/upload')
 
 // Runs in the background: the job is still scored without the CV component if embedding fails
 const scoreOpenJob = (jobId) =>
@@ -808,6 +809,41 @@ const getOneApplicant = async (req, res, next) => {
   }
 }
 
+// GET /api/jobs/mine/:id/applicants/:appId/cv → the CV this applicant sent (company)
+// Only for an application to one of this company's own jobs. It keeps working after the job
+// closes or the applicant is rejected, like the applicant page itself.
+const downloadApplicantCv = async (req, res, next) => {
+  try {
+    const jobId = parseJobId(req)
+    const appId = parseAppId(req)
+    if (!jobId || !appId) return res.status(400).json({ error: 'Invalid id' })
+
+    // a.resume_id = the CV actually sent with this application (not the seeker's newest one)
+    const { rows } = await db.query(
+      `SELECT r.file_name, r.file_url
+         FROM applications a
+         JOIN jobs j ON j.id = a.job_id
+         JOIN companies c ON c.id = j.company_id
+         JOIN resumes r ON r.id = a.resume_id
+        WHERE a.id = $1 AND a.job_id = $2 AND c.user_id = $3`,
+      [appId, jobId, req.user.id]
+    )
+    const filePath = rows[0] && storedPath(rows[0].file_url, 'cv')
+    if (!filePath) return res.status(404).json({ error: 'CV not found' })
+
+    res.download(filePath, rows[0].file_name, (err) => {
+      if (!err) return
+      if (res.headersSent) return console.error('Applicant CV download failed:', err.message)
+      if (err.code === 'ENOENT' || err.status === 404) {
+        return res.status(404).json({ error: 'The CV file could not be found.' })
+      }
+      next(err)
+    })
+  } catch (err) {
+    next(err)
+  }
+}
+
 // PATCH /api/jobs/mine/:id/applicants/:appId  { status, reason? } (company)
 // shortlisted (also Undo from rejected)
 // rejected (reason required)
@@ -1294,6 +1330,7 @@ module.exports = {
   getJobSummary,
   applyToJob,
   getOneApplicant,
+  downloadApplicantCv,
   updateOneApplicant,
   scheduleInterview,
   saveInterviewNotes
