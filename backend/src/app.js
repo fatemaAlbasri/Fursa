@@ -1,13 +1,16 @@
 // imports
+const path = require('path')
 const express = require('express')
 const cors = require('cors')
 const { UPLOADS_DIR } = require('./middleware/upload')
+const { corsOptions } = require('./config/cors')
 
 // initialize express app
 const app = express()
 
 // require middlewares
-app.use(cors())
+// Only the frontend (FRONTEND_URL + CORS_ORIGINS) may call the API from a browser, see config/cors.js
+app.use(cors(corsOptions()))
 app.use(express.json())
 
 // Root route
@@ -27,8 +30,9 @@ const profileRoutes = require('./routes/ProfileRouter')
 const planRoutes = require('./routes/PlanRouter')
 const adminRoutes = require('./routes/AdminRouter')
 
-// Uploaded CVs and logos
-app.use('/uploads', express.static(UPLOADS_DIR))
+// Company logos are public. CVs are NOT served here: they are only sent through
+// signed-in routes that check access (GET /api/cv/file, GET /api/jobs/mine/:id/applicants/:appId/cv)
+app.use('/uploads/logos', express.static(path.join(UPLOADS_DIR, 'logos')))
 
 // use routes
 app.use('/api/auth', authRoutes)
