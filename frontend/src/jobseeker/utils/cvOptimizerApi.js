@@ -47,6 +47,27 @@ export function uploadCv(file) {
   return request('/cv', { method: 'POST', body: data })
 }
 
+// A signed-in file route (e.g. an applicant's CV) as a Blob, for previewing or saving.
+// Throws { status, error } like the other calls here.
+export async function fetchFileBlob(path) {
+  let res
+  try {
+    res = await fetch(API + path, { headers: authHeader() })
+  } catch {
+    throw NETWORK_ERROR
+  }
+  if (!res.ok) {
+    let data = null
+    try {
+      data = await res.json()
+    } catch {
+      // no JSON body
+    }
+    throw { status: res.status, error: data?.error || 'Could not load the file' }
+  }
+  return res.blob()
+}
+
 // The PDF routes need the token, so they can't be plain links: fetch the file, then save it
 export async function downloadPdf(path, fileName) {
   let res
