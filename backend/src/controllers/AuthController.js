@@ -23,7 +23,7 @@ async function loadUser(id) {
   const { rows } = await db.query(
     `SELECT u.id, u.first_name, u.last_name, u.email, u.role, c.id AS company_id, c.name AS company_name,
             c.status AS company_status, c.rejection_reason AS company_rejection_reason, c.cr_number AS company_cr_number,
-            rp.id AS requested_plan_id, rp.name AS requested_plan_name
+            c.logo_url AS company_logo_url, rp.id AS requested_plan_id, rp.name AS requested_plan_name
        FROM users u
        LEFT JOIN companies c ON c.user_id = u.id
        LEFT JOIN plans rp ON rp.id = c.requested_plan_id
@@ -32,7 +32,7 @@ async function loadUser(id) {
   )
   if (!rows[0]) return null
   const {
-    company_id, company_name, company_status, company_rejection_reason, company_cr_number,
+    company_id, company_name, company_status, company_rejection_reason, company_cr_number, company_logo_url,
     requested_plan_id, requested_plan_name, ...user
   } = rows[0]
   // status: 'pending' (waiting for the admin) | 'approved' | 'rejected' → only approved companies can publish jobs
@@ -45,6 +45,7 @@ async function loadUser(id) {
           status: company_status,
           rejection_reason: company_rejection_reason,
           cr_number: company_cr_number,
+          logo_url: company_logo_url, // shown in the Profile circle of the top bar
           // the paid plan picked at sign up, to pay for once approved (null = none)
           requested_plan: requested_plan_id ? { id: requested_plan_id, name: requested_plan_name } : null
         }

@@ -7,6 +7,9 @@ import { api } from '../shared/api.js';
 import { companyInitial } from '../shared/utils/jobFormat.js';
 import './styles/CompanyLayout.css';
 
+// Logos are saved as "/uploads/logos/..." on the backend server (not under /api)
+const SERVER = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/api\/?$/, '');
+
 // top bar with the company's links
 const COMPANY_LINKS = [
   { to: '/company/jobs', label: 'Jobs', icon: <BriefcaseIcon /> },
@@ -74,15 +77,31 @@ export default function CompanyLayout() {
   // 'pending' | 'approved' | 'rejected': a new company can't publish jobs until the admin approves it
   const [review, setReview] = useState(null);
   // loaded again on every page change, so the banner goes away right after paying / being approved
+  // The company logo for the Profile circle (null = show the first letter instead)
+  const [logo, setLogo] = useState(null);
+  const [logoBroken, setLogoBroken] = useState(false);
   const { pathname } = useLocation();
+  const [changed, setChanged] = useState(0);
+  // uploading / removing the logo on the Profile page sends this event (see api.js)
+  useEffect(() => {
+    const onChange = () => setChanged((n) => n + 1);
+    window.addEventListener('fursa:data-changed', onChange);
+    return () => window.removeEventListener('fursa:data-changed', onChange);
+  }, []);
   useEffect(() => {
     api('/auth/me')
       .then(({ user }) => {
         setInitial(companyInitial(user.company?.name));
         setReview(user.company || null);
+        setLogo(user.company?.logo_url || null);
+        setLogoBroken(false);
       })
       .catch(() => {}); // not signed in → the circle stays empty
-  }, [pathname]);
+  }, [pathname, changed]);
+
+  const avatar = logo && !logoBroken
+    ? <img src={SERVER + logo} alt="" className="topbar__avatar-img" onError={() => setLogoBroken(true)} />
+    : initial;
 
   return (
     <div className="company-page">
@@ -92,7 +111,7 @@ export default function CompanyLayout() {
         links={COMPANY_LINKS}
         right={
           <NavbarAccount
-            avatar={initial} 
+            avatar={avatar}
             bell={<NotificationBell to="/company/notifications" />}
             to="/company/profile"
           />
