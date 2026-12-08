@@ -9,8 +9,7 @@ import '../styles/JobsForYou.css'
 
 const PAGE_SIZE = 10
 
-// The search, filters and page live in the address (?q=web&location=Manama&page=2),
-// so "Back" from a job (or a refresh) shows the list exactly as it was.
+// filters and page are kept in the url so Back / refresh keeps the list
 const URL_KEYS = { search: 'q', type: 'type', mode: 'mode', field: 'field', location: 'location' }
 
 function readFilters(params) {
@@ -27,7 +26,7 @@ function toParams(filters, page) {
   return params
 }
 
-// All jobs (wireframe 6b): search + filters, then every open job in one card, 10 per page
+// All jobs: search + filters, then every open job in one card, 10 per page
 export default function AllJobs() {
   const { jobs, loading, error, reload } = useOpenJobs()
   useRestoreScroll(!loading)

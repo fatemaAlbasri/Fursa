@@ -3,15 +3,14 @@ import { CheckIcon, LockIcon } from '../../../shared/components/icons.jsx'
 import { buildCvView } from '../../utils/cvText.js'
 import { formatDay } from '../../utils/cvFormat.js'
 
-// How a marked line looks, from the suggestions on it:
-// all accepted → green; all dismissed → a plain line; otherwise amber (with a lock if it's in the Advanced report)
+// line colour: accepted = green, dismissed = plain, otherwise amber
 function markState(list) {
   if (list.every((s) => !s.locked && s.status === 'accepted')) return 'accepted'
   if (list.every((s) => !s.locked && s.status === 'dismissed')) return 'plain'
   return 'suggested'
 }
 
-// Right side of a marked line: "1 suggestion →" (opens it), "Locked" or "Accepted"
+// Right side of a marked line: "1 suggestion ->" (opens it), "Locked" or "Accepted"
 function MarkTag({ list, onJump }) {
   const open = list.filter((s) => !s.locked && s.status === 'pending')
   if (open.length) {
@@ -38,8 +37,7 @@ function MarkTag({ list, onJump }) {
   return null
 }
 
-// "Your CV": the CV text with the lines that have a suggestion marked, and the layout suggestion on top.
-// action = optional button in the header ("Download PDF"); title / sub replace the header text (the Advanced report)
+// "Your CV" panel with the suggested lines marked
 export default function CvPreview({ review, onJump, action, title = 'Your CV', sub }) {
   const view = useMemo(() => buildCvView(review.cvText, review.suggestions), [review.cvText, review.suggestions])
   const byId = useMemo(() => new Map(review.suggestions.map((s) => [s.id, s])), [review.suggestions])

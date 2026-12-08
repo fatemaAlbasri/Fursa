@@ -1,6 +1,4 @@
-// Small line icons drawn inline (the project has no icon package — same style as the company navbar).
-// They take the text colour (currentColor), so size and colour come from the parent's CSS.
-// Decorative only (aria-hidden): the button / link around them carries the label.
+// small inline svg icons, they use currentColor
 
 function Icon({ children }) {
   return (
@@ -133,7 +131,7 @@ export const CardIcon = () => (
   </Icon>
 )
 
-// ---------- My applications: progress steps (Applied → Shortlisted → Interview → Decision) ----------
+// My applications: progress steps (Applied -> Shortlisted -> Interview -> Decision)
 
 // Paper plane = Applied
 export const SendIcon = () => (
@@ -178,7 +176,7 @@ export const ChevronRightIcon = () => (
   </Icon>
 )
 
-// ---------- Profile ----------
+// Profile
 
 // Door with an arrow = Log out
 export const LogOutIcon = () => (

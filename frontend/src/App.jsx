@@ -99,7 +99,6 @@ export default function App() {
           path="/company/change-password"
           element={<ChangePassword role="company" />}
         />
-        {/* deleting the account is now a pop-up on the profile */}
         <Route path="/company/delete-account" element={<Navigate to="/company/profile" replace />} />
       </Route>
       <Route

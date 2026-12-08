@@ -1,8 +1,8 @@
 import { PencilIcon } from '../../../shared/components/icons.jsx'
 
-// Small building blocks shared by the Profile page cards 
+// Small building blocks shared by the Profile page cards
 
-// Icons only this page uses 
+// Icons only this page uses
 const Svg = ({ children }) => (
   <svg
     viewBox="0 0 24 24"
@@ -129,5 +129,5 @@ export function FormActions({ onCancel, saving, saveLabel = 'Save changes' }) {
   )
 }
 
-// Server error → message for the card. Field errors are shown next to their fields instead.
+// Server error -> message for the card. Field errors are shown next to their fields instead.
 export const errorText = (err) => err?.error || 'Could not reach the server'

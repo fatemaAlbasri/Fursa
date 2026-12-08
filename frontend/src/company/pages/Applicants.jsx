@@ -11,12 +11,9 @@ import Notice from '../../shared/components/Notice.jsx'
 import { tabOf } from '../data/jobs.js'
 import '../styles/Applicants.css'
 
-// Applicants dashboard 
-// Left: the company's jobs (red badge = new applicants). Right: the picked job's applicants,
-// ranked by AI match score, in tabs (Top 10 · Qualified · Not qualified · All) + a status filter.
-// The employer ticks applicants, then shortlists or rejects them.
+// applicants dashboard: jobs on the left, ranked applicants with tabs on the right
 
-// Tabs 
+// Tabs
 const TABS = [
   { id: 'top', label: 'Top 10', show: (a) => a.qualified },
   { id: 'qualified', label: 'Qualified', count: (s) => s.qualified, show: (a) => a.qualified },
@@ -24,7 +21,7 @@ const TABS = [
   { id: 'all', label: 'All', count: (s) => s.total, show: () => true }
 ]
 
-//  Status filter (inside the tab) 
+// Status filter (inside the tab)
 const STATUSES = [
   { id: 'all', label: 'All statuses' },
   { id: 'New', label: 'New', count: (s) => s.fresh },
@@ -119,7 +116,7 @@ export default function Applicants() {
   const jobTab = job ? tabOf(job) : 'active'
   const backTo = jobTab === 'active' ? '/company/jobs' : `/company/jobs?tab=${jobTab}`
 
-  // 1) the company's jobs → open the job we came back from, else the first one that has applicants
+  // 1) the company's jobs -> open the job we came back from, else the first one that has applicants
   useEffect(() => {
     api('/jobs/mine')
       .then(({ jobs }) => {
@@ -155,14 +152,14 @@ export default function Applicants() {
     }
   }, [jobId])
 
-  //  Plan limits 
+  // Plan limits
   // Free plan
   const ranked = Boolean(features?.ai_ranking)
   const reasons = Boolean(features?.match_reasons)
   const bulk = Boolean(features?.bulk_actions)
   const onFree = features && !ranked
 
-  //  The list for the open tab 
+  // The list for the open tab
   const tabs = TABS.filter((t) => ranked || t.id !== 'top') // Top 10 needs AI ranking
   const currentTab = tabs.find((t) => t.id === tab) || tabs.find((t) => t.id === 'all')
   const sortBy = ranked ? sort : 'date' // no scores, so sort by date
@@ -172,12 +169,12 @@ export default function Applicants() {
   )
   if (currentTab.id === 'top') rows = rows.slice(0, 10)
 
-  //  Ticking applicants 
+  // Ticking applicants
   const allChecked = rows.length > 0 && rows.every((a) => selected.includes(a.id))
   const toggleOne = (id) => setSelected(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id])
   const toggleAll = () => setSelected(allChecked ? [] : rows.map((a) => a.id))
 
-  //  Job / tab / filter changes 
+  // Job / tab / filter changes
   const pickJob = (id) => {
     if (id === jobId) return
     setJobId(id)
@@ -234,7 +231,7 @@ export default function Applicants() {
     </div>
   )
 
-  //  Loading the jobs 
+  // Loading the jobs
   if (jobs === null) {
     return (
       <main className="container container--wide ap">
@@ -249,7 +246,7 @@ export default function Applicants() {
     )
   }
 
-  //  No jobs yet 
+  // No jobs yet
   if (shownJobs.length === 0) {
     return (
       <main className="container container--wide ap">
@@ -277,7 +274,7 @@ export default function Applicants() {
   if (applicants === null) {
     content = <ApplicantsLoading />
   } else if (list.length === 0 && job) {
-    //  This job has no applicants yet 
+    // This job has no applicants yet
     content = (
       <section className="ap-blank">
         <span className="ap-blank__icon" aria-hidden="true">
@@ -332,7 +329,7 @@ export default function Applicants() {
           </div>
         </div>
 
-        {/* Tabs (underlined) , status filter  */}
+        {/* Tabs (underlined), status filter */}
         <div className="ap-tabbar">
           <div className="ap-tabs" role="tablist" aria-label="Applicant groups">
             {tabs.map((t) => {
@@ -364,7 +361,7 @@ export default function Applicants() {
           </div>
         </div>
 
-        {/*  Applicant list  */}
+        {/* Applicant list */}
         <section className="ap-list">
           {/* toolbar: select all · shortlist · reject · sort */}
           <div className="ap-toolbar">
@@ -427,7 +424,7 @@ export default function Applicants() {
             {rows.length === 0 && <p className="ap-empty">No applicants here.</p>}
           </div>
 
-          {/* footer link → opens the Qualified tab */}
+          {/* footer link -> opens the Qualified tab */}
           {currentTab.id === 'top' && status === 'all' && stats.qualified > rows.length && (
             <div className="ap-foot">
               <button type="button" onClick={() => changeTab('qualified')}>
@@ -462,7 +459,7 @@ export default function Applicants() {
       />
 
       <div className="ap-layout">
-        {/*  Left: the company's jobs  */}
+        {/* Left: the company's jobs */}
         <aside className="ap-jobs" aria-label="Your jobs">
           <p className="ap-jobs__title">YOUR JOBS</p>
           {shownJobs.map((j) => {

@@ -1,8 +1,4 @@
-/* ===== Companies (job seeker) + Company details =====
-   Both pages share the logo boxes, banners and messages, so they share this file.
-   Uses the shared .card, .field, .title, .muted, .pill and .btn styles from index.css.
-   Every class here starts with "co-". Rules that change a shared class (.container, .card)
-   use two classes, because index.css loads after this file and would win otherwise. */
+/* Companies + Company details, classes start with "co-" */
 
 /* colours used only on these pages (same as Jobs for you / Job details) */
 .container.co {
@@ -37,7 +33,7 @@
   color: var(--teal-hover);
 }
 
-/* ---------- Logo box (CompanyLogo with className "co-logo") ----------
+/* Logo box (CompanyLogo with className "co-logo")
    White frame so it stands out where it overlaps the banner. */
 .co-logo {
   width: 58px;
@@ -68,9 +64,9 @@ img.co-logo {
   background: var(--navy);
 }
 
-/* ========== Companies list ========== */
+/* Companies list */
 
-/* ---------- Search + filters ---------- */
+/* Search + filters */
 .card.co-filters {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr;
@@ -78,7 +74,7 @@ img.co-logo {
   padding: 16px 18px;
 }
 
-/* ---------- Hiring now / All companies + count ---------- */
+/* Hiring now / All companies + count */
 .co-toolbar {
   display: flex;
   align-items: center;
@@ -118,7 +114,7 @@ img.co-logo {
   color: var(--slate);
 }
 
-/* ---------- Company cards ---------- */
+/* Company cards */
 .co-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -193,7 +189,7 @@ img.co-logo {
 .co-card__meta:has(+ .co-card__foot) {
   margin-bottom: 12px;
 }
-/* "3 open jobs" + "View →" under a thin line, always at the bottom of the card */
+/* "3 open jobs" + "View ->" under a thin line, always at the bottom of the card */
 .co-card__foot {
   margin-top: auto;
   padding-top: 12px;
@@ -226,9 +222,9 @@ img.co-logo {
   color: var(--teal-hover);
 }
 
-/* ========== Company details ========== */
+/* Company details */
 
-/* ---------- Header: banner, logo, name, website ---------- */
+/* Header: banner, logo, name, website */
 .co-hero {
   background: var(--white);
   border: 1px solid var(--gray);
@@ -268,9 +264,7 @@ img.co-logo {
   color: var(--navy);
   overflow-wrap: anywhere;
 }
-/* Technology · Manama, Bahrain · On Fursa since Sep 2026
-   Every item starts with a "·" of the same width, and the line is pulled left by that width,
-   so the "·" at the start of a line (also after wrapping on small screens) is cut off. */
+/* meta line, the dot at the start of each line is hidden */
 .co-hero__meta {
   margin-top: 4px;
   margin-left: -24px;
@@ -301,7 +295,7 @@ img.co-logo {
   height: 18px;
 }
 
-/* ---------- Two columns: about + jobs left, info + tips right ---------- */
+/* Two columns: about + jobs left, info + tips right */
 .co-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 276px;
@@ -354,7 +348,7 @@ img.co-logo {
   overflow-wrap: anywhere;
 }
 
-/* ---------- Open jobs ---------- */
+/* Open jobs */
 .co-jobs {
   display: flex;
   flex-direction: column;
@@ -439,7 +433,7 @@ img.co-logo {
   color: #0f6b6d;
 }
 
-/* ---------- Company info ---------- */
+/* Company info */
 .co-info {
   display: flex;
   flex-direction: column;
@@ -471,7 +465,7 @@ a.co-info__value:hover {
   color: var(--teal-hover);
 }
 
-/* ---------- How to stand out here (navy) ---------- */
+/* How to stand out here (navy) */
 .co-section.co-tip {
   background: var(--navy);
   border-color: var(--navy);
@@ -499,7 +493,7 @@ a.co-info__value:hover {
   box-shadow: none;
 }
 
-/* ========== Loading / empty / not found / error (both pages) ========== */
+/* Loading / empty / not found / error (both pages) */
 .co-state {
   background: var(--white);
   border: 1px solid var(--gray);
@@ -549,7 +543,7 @@ a.co-info__value:hover {
   }
 }
 
-/* ---------- Smaller screens ---------- */
+/* Smaller screens */
 @media (max-width: 900px) {
   .co-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

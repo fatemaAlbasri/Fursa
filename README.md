@@ -190,6 +190,7 @@ Fursa/
 
 - **Website:** [fursabh.com](https://fursabh.com)
 - **Email:** [info@fursabh.com](mailto:info@fursabh.com)
+- **GitHub:** [github.com/fatemaAlbasri/Fursa](https://github.com/fatemaAlbasri/Fursa)
 
 ---
 

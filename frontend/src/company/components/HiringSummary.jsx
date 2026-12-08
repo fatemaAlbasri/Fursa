@@ -5,14 +5,14 @@ import { LockIcon } from '../../shared/components/icons.jsx'
 import { formatDeadline } from '../../shared/utils/jobFormat.js'
 import '../styles/HiringSummary.css'
 
-// verdict.status → the pill at the top
+// verdict.status -> the pill at the top
 const VERDICTS = {
   on_track: { label: 'On track', className: 'hs-pill--good' },
   needs_attention: { label: 'Needs attention', className: 'hs-pill--warn' },
   just_started: { label: 'Just started', className: 'hs-pill--muted' }
 }
 
-// days since posting → "Day 3", null → "–" (not reached yet)
+// days since posting -> "Day 3", null -> "–" (not reached yet)
 const dayText = (days) => (days == null ? '–' : `Day ${days}`)
 
 // Hiring summary for one job (Growth plan). Other plans see a locked card.

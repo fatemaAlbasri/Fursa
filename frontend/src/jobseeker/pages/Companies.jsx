@@ -14,8 +14,7 @@ const TABS = [
 
 const EMPTY_FILTERS = { search: '', industry: '', location: '' }
 
-// Industry / Location menus: the usual list (same as company Sign up) + anything else
-// a company typed, so every choice is there even when only a few companies are loaded
+// Industry / Location options: default list + anything companies typed
 const optionsFrom = (companies, key, usual) => {
   const known = new Set(usual.map((v) => v.toLowerCase()))
   const extra = companies
@@ -47,7 +46,7 @@ function activeChips(filters) {
   return chips
 }
 
-// 1 → "1 open job", 3 → "3 open jobs", 0 → "No open jobs"
+// 1 -> "1 open job", 3 -> "3 open jobs", 0 -> "No open jobs"
 const openJobsText = (count) => {
   if (count === 0) return 'No open jobs'
   return count === 1 ? '1 open job' : `${count} open jobs`
@@ -119,9 +118,9 @@ export default function Companies() {
   const [error, setError] = useState('')
   const [reloadKey, setReloadKey] = useState(0) // "Try again" bumps this to load again
   const [filters, setFilters] = useState(EMPTY_FILTERS)
-  const [tab, setTab] = useState('hiring') // Hiring now is selected first, like the wireframe
+  const [tab, setTab] = useState('hiring') // Hiring now is selected first
 
-  // Load the signed-in user, then the companies. No token or a bad token → Sign In; a company → its own home.
+  // Load the signed-in user, then the companies. No token or a bad token -> Sign In; a company -> its own home.
   useEffect(() => {
     if (!localStorage.getItem('token')) {
       navigate('/signin?role=jobseeker', { replace: true })
@@ -140,7 +139,7 @@ export default function Companies() {
         user = data.user
       } catch (err) {
         if (ignore) return
-        // The server answered with an error (expired / invalid token) → sign in again
+        // The server answered with an error (expired / invalid token) -> sign in again
         if (err.error) navigate('/signin?role=jobseeker', { replace: true })
         else {
           setError('Could not reach the server')
@@ -178,7 +177,7 @@ export default function Companies() {
   const shown = filterCompanies(inTab, filters)
   const filtering = JSON.stringify(filters) !== JSON.stringify(EMPTY_FILTERS)
 
-  //  What goes under the tabs: loading / error / empty / the cards 
+  // What goes under the tabs: loading / error / empty / the cards
   let results
   if (loading) {
     results = <CompaniesLoading />
@@ -239,7 +238,7 @@ export default function Companies() {
         <p className="muted">Explore employers in Bahrain and see their open jobs and internships.</p>
       </header>
 
-      {/*  Search + filters  */}
+      {/* Search + filters */}
       <section className="card co-filters" aria-label="Search and filters">
         <SearchBox
           id="co-search"
@@ -274,7 +273,7 @@ export default function Companies() {
         />
       </section>
 
-      {/*  Tabs + count  */}
+      {/* Tabs + count */}
       <div className="co-toolbar">
         <div className="co-toolbar" role="group" aria-label="Which companies">
           {TABS.map(({ id, label }) => (

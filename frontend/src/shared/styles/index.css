@@ -23,7 +23,7 @@
   --success: #12b76a;
   --focus: rgba(21, 154, 156, 0.18);
 
-  /* Shared sizes — every page, card, form and button uses these */
+  /* Shared sizes - every page, card, form and button uses these */
   --page-pad: 16px 24px;         /* padding around every page's content */
   --page-max: 1180px;            /* widest a page gets */
   --gap: 12px;                   /* space between boxes, and between fields in a card */
@@ -39,7 +39,7 @@
   --hint-size: 12px;             /* hints and errors */
   --input-h: 42px;
   --input-pad: 0 12px;
-  --field-gap: 6px;              /* label → input → hint */
+  --field-gap: 6px;              /* label -> input -> hint */
   --btn-size: 14px;
   --btn-pad: 11px 18px;
 
@@ -76,7 +76,7 @@ button {
   font-family: inherit;
 }
 
-/* ---------- Logo ---------- */
+/* Logo */
 .logo {
   display: inline-flex;
   align-items: center;
@@ -114,7 +114,7 @@ button {
   color: var(--accent);
   margin-left: 4px;
 }
-/* ---------- Sign in (split layout) ---------- */
+/* Sign in (split layout) */
 .split {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -240,7 +240,7 @@ button {
   color: var(--teal);
 }
 
-/* ---------- Sign up pages ---------- */
+/* Sign up pages */
 .page {
   min-height: 100vh;
   display: flex;
@@ -273,7 +273,7 @@ button {
   color: var(--white);
 }
 
-/* Page body — the same padding and box spacing on every page */
+/* Page body - the same padding and box spacing on every page */
 .container {
   width: 100%;
   max-width: 640px;
@@ -315,7 +315,7 @@ button {
   margin-top: 4px;
   font-size: var(--text-size);
 }
-/* Card — the one box style used on every page */
+/* Card - the one box style used on every page */
 .card {
   background: var(--card-bg);
   border: var(--card-border);
@@ -357,8 +357,8 @@ button {
   margin: 6px 0 2px;
 }
 
-/* ---------- Fields ---------- */
-/* Field — the one label + input style used by every form */
+/* Fields */
+/* Field - the one label + input style used by every form */
 .field {
   display: flex;
   flex-direction: column;
@@ -485,7 +485,7 @@ button {
   box-shadow: none;
 }
 
-/* ---------- Skill picker ---------- */
+/* Skill picker */
 .skills {
   position: relative;
 }
@@ -569,7 +569,7 @@ button {
   background: var(--light);
 }
 
-/* ---------- Job type / Work mode choices ---------- */
+/* Job type / Work mode choices */
 .choice-box {
   background: #f7fbfb;
   border: 1px solid var(--gray);
@@ -633,7 +633,7 @@ button {
   flex-shrink: 0;
 }
 
-/* ---------- CV drop box ---------- */
+/* CV drop box */
 .drop {
   border: 2px dashed var(--accent);
   border-radius: 12px;
@@ -675,7 +675,7 @@ button {
   color: var(--slate);
 }
 
-/* ---------- Company logo upload ---------- */
+/* Company logo upload */
 .logo-upload {
   display: flex;
   align-items: center;
@@ -709,7 +709,7 @@ button {
   margin-bottom: 6px;
 }
 
-/* ---------- Steps ---------- */
+/* Steps */
 .steps {
   display: flex;
   align-items: center;
@@ -741,7 +741,7 @@ button {
   background: var(--accent);
 }
 
-/* ---------- Plans ---------- */
+/* Plans */
 .plans {
   --plan-ease: cubic-bezier(0.22, 1, 0.36, 1); /* fast start, long soft landing, no bounce */
   --plan-time: 0.5s;
@@ -751,8 +751,7 @@ button {
   align-items: stretch;
   padding: 14px 0; /* room for the selected card to grow without touching the header */
 }
-/* Selection only animates transform, colours and shadow, never size, so the row never
-   re-lays out and the other cards stay still. */
+/* only animate transform / colours / shadow so the other cards don't move */
 .plan {
   position: relative;
   background: var(--card-bg);
@@ -883,8 +882,8 @@ button {
   font-size: var(--text-size);
 }
 
-/* ---------- Buttons & links ---------- */
-/* Button — one size for every button; variants only change colours */
+/* Buttons & links */
+/* Button - one size for every button; variants only change colours */
 .btn {
   font: inherit;
   font-weight: 700;
@@ -978,7 +977,7 @@ button {
   text-align: center;
 }
 
-/* ---------- Small screens: stack and allow scrolling ---------- */
+/* Small screens: stack and allow scrolling */
 @media (max-width: 900px) {
   .grid3 {
     grid-template-columns: 1fr 1fr;
@@ -1039,8 +1038,7 @@ button {
   }
 }
 
-/* Navbar with links: logo | centred links | actions. Equal 1fr side columns keep the
-   links centred on the bar itself, not in whatever space is left over. */
+/* navbar: logo | centred links | actions */
 .topbar--nav {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -1063,7 +1061,7 @@ button {
   white-space: nowrap;
 }
 
-/* ===== Landing page ===== */
+/* Landing page */
 .landing {
   background: var(--brand-light);
   color: var(--brand-navy);
@@ -1467,7 +1465,7 @@ button {
   }
 }
 
-/* ===== Shared Navbar ===== */
+/* Shared Navbar */
 .topbar {
   position: sticky;
   top: 0;
@@ -1529,7 +1527,7 @@ button {
   color: var(--brand-gray);
 }
 
-/* signed-in right side: bell + profile (visual only for now) */
+/* signed-in right side: bell + profile */
 .topbar__account {
   display: flex;
   align-items: center;
@@ -1639,7 +1637,7 @@ button {
 }
 
 
-/* ===== Sign in / sign up animations ===== */
+/* Sign in / sign up animations */
 @keyframes fade-up {
   from {
     opacity: 0;
@@ -1893,7 +1891,7 @@ button {
   }
 }
 
-/* ===== Landing page animations ===== */
+/* Landing page animations */
 html:has(.landing) {
   scroll-behavior: smooth; /* nav links glide to their section */
 }
@@ -1965,8 +1963,7 @@ html:has(.landing) {
   box-shadow: none;
 }
 
-/* scroll reveal (useReveal adds .is-visible). Uses `translate`, not `transform`,
-   so the hover lifts below still work after the item has appeared. */
+/* scroll reveal, uses translate so the hover transform still works */
 .reveal {
   opacity: 0;
   translate: 0 28px;
@@ -2071,7 +2068,7 @@ html:has(.landing) {
   }
 }
 
-/* ===== Sign up split layout (navy panel left, form right) ===== */
+/* Sign up split layout (navy panel left, form right) */
 .split--signup {
   grid-template-columns: minmax(320px, 36%) 1fr;
   height: auto;
@@ -2171,7 +2168,7 @@ html:has(.landing) {
   margin-top: 0;
 }
 
-/* ===== Sign up pages: roomier sizes, as in the wireframe ===== */
+/* Sign up pages: roomier sizes */
 .split--signup {
   --gap: 22px;
   --card-pad: 32px;
@@ -2294,7 +2291,7 @@ html:has(.landing) {
   }
 }
 
-/* ===== Password pages (change / forgot / reset password) ===== */
+/* Password pages (change / forgot / reset password) */
 .pw {
   width: 100%;
   max-width: 540px;
@@ -3013,7 +3010,7 @@ html:has(.landing) {
   gap: 10px;
 }
 
-/* forgot / reset password: 3-step bar above the card (wireframe 2b) */
+/* forgot / reset password: 3-step bar above the card */
 .pw-steps {
   list-style: none;
   margin: 0 0 20px;
@@ -3066,7 +3063,7 @@ html:has(.landing) {
   }
 }
 
-/* ===== Navbar links: pills, the teal one slides to the open page ===== */
+/* Navbar links: pills, the teal one slides to the open page */
 .topbar__nav {
   position: relative;
 }

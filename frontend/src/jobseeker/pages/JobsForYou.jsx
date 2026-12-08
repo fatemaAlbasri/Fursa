@@ -16,8 +16,7 @@ export default function JobsForYou() {
   const { firstName, jobs, loading, error, reload } = useOpenJobs()
   useRestoreScroll(!loading)
 
-  // The backend sends best match first. Top 10 = best scored jobs the seeker qualifies for.
-  // Before any job is scored (e.g. just signed up) there is no Top 10 yet, show the newest jobs instead.
+  // top 10 = best scored jobs they qualify for. no scores yet -> show the newest jobs
   const hasScores = jobs.some((job) => job.match_score != null)
   const list = hasScores ? jobs.filter((job) => job.top) : jobs
   const showTop = loading || hasScores // while loading, keep the Top 10 heading (no flash of "Open jobs")

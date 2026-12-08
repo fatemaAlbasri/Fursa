@@ -5,8 +5,7 @@ import { formatJobType, formatWorkMode } from '../../shared/utils/jobFormat.js'
 import { BriefcaseIcon, PencilIcon, SparkleIcon } from '../../shared/components/icons.jsx'
 import { OPTIMIZER_PATH } from '../utils/cvFormat.js'
 
-// Right side of Jobs for you: "Your preferences" + "Get better matches" (CV strength).
-// Each card loads on its own and shows grey placeholders until then.
+// right side of Jobs for you: preferences + CV strength
 
 function SideCard({ icon, title, sub, children }) {
   return (

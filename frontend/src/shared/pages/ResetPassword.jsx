@@ -27,7 +27,7 @@ export default function ResetPassword() {
 
   const [form, setForm] = useState({ password: '', confirmPassword: '' })
   const [errors, setErrors] = useState({})
-  // { type: 'success' | 'error', text, newLink } — newLink shows "Request a new reset link"
+  // { type: 'success' | 'error', text, newLink } - newLink shows "Request a new reset link"
   const [alert, setAlert] = useState(
     token ? null : { type: 'error', text: 'This reset link is invalid or has expired.', newLink: true }
   )
@@ -64,7 +64,7 @@ export default function ResetPassword() {
       setDone(true)
     } catch (err) {
       if (err.fields) setErrors(err.fields)
-      // e.g. "This reset link is invalid or has expired" → offer a new link
+      // e.g. "This reset link is invalid or has expired" -> offer a new link
       else if (err.error) setAlert({ type: 'error', text: err.error, newLink: true })
       else setAlert({ type: 'error', text: 'Could not reach the server' })
     } finally {

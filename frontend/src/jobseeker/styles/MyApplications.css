@@ -1,12 +1,4 @@
-/* ===== My applications (job seeker) =====
-   Summary boxes, status tabs, one card per application with its 4-step progress, and the legend.
-   Uses the shared .title, .muted and .btn styles from index.css and the shared StatusPill.
-   Every class here starts with "ma-". Rules that change a shared class (.container, .status-pill)
-   use two classes, because index.css loads after this file and would win otherwise.
-
-   Progress step classes (from progressSteps() in utils/applicationFormat.js):
-     ma-step--applied | --shortlisted | --interview | --decision   → which step (sets its colour)
-     ma-step--done | --current | --next | --skipped | --accepted | --rejected → how far it got */
+/* My applications (job seeker), classes start with "ma-" */
 
 /* colours used only on this page (status colours = the same as the status pills) */
 .container.ma {
@@ -36,7 +28,7 @@
   font-size: 15px;
 }
 
-/* ---------- Summary boxes (one per status) ---------- */
+/* Summary boxes (one per status) */
 .ma-summary {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -77,7 +69,7 @@
   color: var(--ma-rejected);
 }
 
-/* ---------- Status tabs (same pill buttons as Companies) ---------- */
+/* Status tabs (same pill buttons as Companies) */
 .ma-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -112,7 +104,7 @@
   outline-offset: 2px;
 }
 
-/* ---------- Application cards ---------- */
+/* Application cards */
 .ma-list {
   list-style: none;
   padding: 0;
@@ -147,7 +139,7 @@
   outline-offset: 2px;
 }
 
-/* ---------- Logo box (CompanyLogo with className "ma-logo") ---------- */
+/* Logo box (CompanyLogo with className "ma-logo") */
 .ma-logo {
   grid-area: logo;
   width: 44px;
@@ -198,7 +190,7 @@ img.ma-logo {
 .ma-card__status {
   grid-area: status;
 }
-/* wider pill than the employer tables, like the wireframe */
+/* wider pill than the employer tables */
 .ma-card__status .status-pill {
   display: inline-block;
   min-width: 120px;
@@ -217,7 +209,7 @@ img.ma-logo {
   color: var(--teal);
 }
 
-/* ---------- 4-step progress: Applied → Shortlisted → Interview → Decision ---------- */
+/* 4-step progress: Applied -> Shortlisted -> Interview -> Decision */
 .ma-progress {
   grid-area: progress;
   list-style: none;
@@ -246,9 +238,7 @@ img.ma-logo {
   --step-bg: var(--ma-interview-bg);
 }
 
-/* line from the step before to this one: solid once this step is reached, dashed while it isn't.
-   It runs only in the gap between the two boxes (from the edge of the box before to the edge of this one),
-   so it never crosses a box or its border. */
+/* line between two steps: solid when reached, dashed when not */
 .ma-step + .ma-step::before {
   content: '';
   position: absolute;
@@ -332,7 +322,7 @@ img.ma-logo {
   color: var(--ma-rejected);
 }
 
-/* ---------- Legend under the list ---------- */
+/* Legend under the list */
 .ma-legend {
   display: flex;
   flex-wrap: wrap;
@@ -442,7 +432,7 @@ img.ma-logo {
   border-radius: 10px;
 }
 
-/* ---------- Smaller screens ---------- */
+/* Smaller screens */
 /* tablets: logo + text + pill + › on top, the progress across the whole card underneath */
 @media (max-width: 1000px) {
   .ma-card {
@@ -452,8 +442,7 @@ img.ma-logo {
       'progress progress progress progress';
   }
 }
-/* phones and small tablets: all five counts stay in one compact row,
-   the tabs stay in one row and scroll sideways instead of wrapping */
+/* phones / small tablets: counts and tabs stay in one row */
 @media (max-width: 760px) {
   .ma-summary {
     gap: 8px;

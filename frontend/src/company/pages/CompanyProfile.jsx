@@ -21,7 +21,7 @@ import {
   TrendIcon,
   XIcon
 } from '../../shared/components/icons.jsx'
-// same cards and tiles as the job seeker profile (wireframes 11 and 16 share them)
+// same cards and tiles as the job seeker profile
 import {
   Section,
   EditButton,

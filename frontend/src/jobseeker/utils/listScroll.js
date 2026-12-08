@@ -1,9 +1,7 @@
 import { useEffect } from 'react'
 import { useLocation, useNavigationType } from 'react-router-dom'
 
-// Keep the place in a job list: opening a job remembers how far down the list was,
-// coming back (the page's "Back" link or the browser's back button) scrolls there again.
-// Saved per list address, so All jobs with other filters starts at the top.
+// remembers the scroll position of a job list and goes back to it
 
 const key = (address) => `fursa:scroll:${address}`
 

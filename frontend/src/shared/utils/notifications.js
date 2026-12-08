@@ -55,8 +55,7 @@ export function timeAgo(value, now = new Date()) {
 }
 
 // Unread count
-// The bell keeps the count. The Notifications page tells it when the user reads something,
-// and the bell tells the page when it checked the server, so both stay up to date.
+// the bell and the notifications page keep each other updated
 const UNREAD_EVENT = 'fursa:notifications-unread'
 const CHECKED_EVENT = 'fursa:notifications-checked'
 const CHECK_EVERY = 30 * 1000

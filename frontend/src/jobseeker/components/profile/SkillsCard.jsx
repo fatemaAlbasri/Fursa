@@ -5,8 +5,7 @@ import MultiSelect from '../../../shared/components/MultiSelect.jsx'
 import { StarIcon } from '../../../shared/components/icons.jsx'
 import { Section, EditButton, FormActions, errorText } from './ProfileParts.jsx'
 
-// "My skills": the saved skills as chips; "Edit skills" adds / removes them.
-// PUT /api/profile/seeker/skills replaces the list and re-scores the seeker's job matches.
+// My skills card, saving rescores the seeker's matches
 export default function SkillsCard({ skills, onSaved }) {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState([])

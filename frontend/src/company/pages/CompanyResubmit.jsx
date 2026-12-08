@@ -12,10 +12,7 @@ import '../../jobseeker/styles/Profile.css'
 import '../styles/CompanyProfile.css'
 import '../styles/CompanyResubmit.css'
 
-// /company/review: a company the admin didn't approve fixes any of its details
-// (logo, name, CR number, contact, industry, location, about), can leave a note,
-// and sends it to the Fursa team again → PUT /api/profile/company/review → back to 'pending'.
-// Same cards and buttons as the company profile page.
+// /company/review: a rejected company fixes its details and sends them again
 
 function Field({ label, error, hint, children }) {
   return (

@@ -1,5 +1,4 @@
-// Grey shapes shown while an admin page loads (same idea as the company pages).
-// The .sk / .sk--line / .sk--thin shapes are in JobsForYou.css.
+// loading placeholders for the admin pages (.sk shapes are in JobsForYou.css)
 
 const range = (n) => Array.from({ length: n }, (_, i) => i)
 
@@ -21,8 +20,7 @@ export function StatsLoading({ count = 4, className = '' }) {
   )
 }
 
-// Cards (optional) + tabs + search + table rows.
-// columns = how many columns the real table has, so the shapes line up with it
+// cards + tabs + search + table rows, columns = number of table columns
 export function ListLoading({ label, stats = true, tabs = 3, columns = 6 }) {
   const grid = { gridTemplateColumns: `minmax(0, 2.4fr) repeat(${columns - 1}, minmax(0, 1fr))` }
   return (

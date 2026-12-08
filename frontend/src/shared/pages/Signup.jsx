@@ -210,7 +210,7 @@ function SignupSplit({ role, children }) {
   )
 }
 
-/* ================= JOB SEEKER ================= */
+/* JOB SEEKER */
 
 function JobSeekerSignup() {
   const [form, setForm] = useState({
@@ -471,7 +471,7 @@ function JobSeekerSignup() {
   )
 }
 
-/* ================= COMPANY (2 steps) ================= */
+/* COMPANY (2 steps) */
 
 // Nothing is paid at sign up: a paid plan is paid for after the admin approves the company
 function Steps({ step }) {
@@ -857,7 +857,7 @@ function CompanySignup() {
   const [logo, setLogo] = useState(null)
   const [plan, setPlan] = useState('starter')
   const [busy, setBusy] = useState(false)
-  const [serverErrors, setServerErrors] = useState(null) // field errors from the backend → shown on step 1
+  const [serverErrors, setServerErrors] = useState(null) // field errors from the backend -> shown on step 1
   const [notice, setNotice] = useState(null) // other errors, shown on the plan step
 
   const navigate = useNavigate()
@@ -888,7 +888,7 @@ function CompanySignup() {
     } catch (err) {
       const fields = { ...err.fields }
       if (hasErrors(fields)) {
-        // e.g. email or company name already used → back to step 1, under that field
+        // e.g. email or company name already used -> back to step 1, under that field
         setServerErrors(fields)
         goToStep(1)
       } else {
@@ -939,7 +939,7 @@ function CompanySignup() {
   )
 }
 
-/* ================= PAGE ================= */
+/* PAGE */
 
 export default function Signup() {
   const [params] = useSearchParams()

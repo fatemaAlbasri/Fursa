@@ -1,6 +1,4 @@
-// Turns the CV text from the backend (review.cvText) into what the "Your CV" panel shows:
-// the name, the lines under it, headings, and the lines that have a suggestion.
-// Only for display: the backend decides what each suggestion changes and how it scores.
+// turns review.cvText into what the "Your CV" panel shows (display only)
 
 // Headings the backend's rules know (services/cvStrength.js), plus short lines in capitals
 const KNOWN_HEADINGS = [
@@ -35,9 +33,7 @@ function findText(text, quote) {
   return match && { start: match.index, end: match.index + match[0].length }
 }
 
-// Returns { name, header: [line], items: [{ type: 'heading' | 'line' | 'mark', text?, lines?, ids? }] }.
-// A "mark" is one or more lines that a suggestion would change (ids = those suggestions).
-// Suggestions with no beforeText (a new section) and the layout suggestion are not marked in the text.
+// returns { name, header, items }, a mark = lines a suggestion changes
 export function buildCvView(cvText, suggestions) {
   const text = cvText || ''
   const lines = text.split('\n')

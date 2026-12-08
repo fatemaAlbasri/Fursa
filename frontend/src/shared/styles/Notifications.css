@@ -16,13 +16,13 @@
   --nt-orange-bg: #fef3e2;
 }
 
-/* page body: narrower than the job lists, like the design */
+/* page body: narrower than the job lists */
 .container.nt {
   max-width: 840px;
   gap: 20px;
 }
 
-/*  Heading  */
+/* Heading */
 .nt-head {
   display: flex;
   align-items: flex-start;
@@ -38,7 +38,7 @@
   margin-top: 4px;
 }
 
-/*  The list (one card, rows split by lines)  */
+/* The list (one card, rows split by lines) */
 .nt-list {
   list-style: none;
   margin: 0;
@@ -178,7 +178,7 @@
   white-space: nowrap;
 }
 
-/*  Loading / empty / error (same look as My applications)  */
+/* Loading / empty / error (same look as My applications) */
 .nt-state {
   background: var(--white);
   border: 1px solid var(--gray);
@@ -231,7 +231,7 @@
   color: transparent;
 }
 
-/*  Phones: smaller title and rows; the button drops under the heading  */
+/* Phones: smaller title and rows; the button drops under the heading */
 @media (max-width: 520px) {
   .nt-head {
     flex-direction: column;

@@ -6,7 +6,7 @@ import CompanyLogo from '../components/CompanyLogo.jsx'
 import CompanyReview from '../../admin/components/CompanyReview.jsx'
 import '../styles/Companies.css'
 
-// ---------- Small icon used on this page ----------
+// Small icon used on this page
 const GlobeIcon = (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
     <circle cx="12" cy="12" r="9" />
@@ -17,17 +17,17 @@ const GlobeIcon = (
 // Same check the backend does: the id must be a whole number above 0
 const isValidId = (id) => Number.isInteger(Number(id)) && Number(id) > 0
 
-// "www.company.bh" → "https://www.company.bh" so the link opens the real site
+// "www.company.bh" -> "https://www.company.bh" so the link opens the real site
 const websiteUrl = (site) => (/^https?:\/\//i.test(site) ? site : `https://${site}`)
 
-// Account date → "Sep 2026" (en-US, because en-GB writes "Sept")
+// Account date -> "Sep 2026" (en-US, because en-GB writes "Sept")
 const formatMonthYear = (date) =>
   new Date(date).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
 
-// "Manama" → "Manama, Bahrain" (all companies on Fursa are in Bahrain)
+// "Manama" -> "Manama, Bahrain" (all companies on Fursa are in Bahrain)
 const withCountry = (location) => (/bahrain/i.test(location) ? location : `${location}, Bahrain`)
 
-// ["React", "Git"] → React and Git, ["A", "B", "C"] → A, B and C (each name in bold)
+// ["React", "Git"] -> React and Git, ["A", "B", "C"] -> A, B and C (each name in bold)
 function SkillList({ names }) {
   return names.map((name, i) => (
     <span key={name}>
@@ -47,8 +47,7 @@ const logoInfo = (company) => ({
   company_logo: company.logo_url
 })
 
-// One open job: match ring (only when there is a score), title, type, mode, deadline
-// admin = opened from the admin pages: the button opens the admin job view instead of apply
+// one open job row (admin = link to the admin job view)
 function JobRow({ job, admin }) {
   return (
     <article className="co-job">
@@ -83,9 +82,7 @@ function JobRow({ job, admin }) {
   )
 }
 
-// "How to stand out here": the skills the company asks for most, and which ones the seeker is missing.
-// The backend only knows the skills saved in the seeker's profile, so the text talks about
-// "your skills" (not the CV), and says "often" only when a skill is asked for in more than one job.
+// "How to stand out here": most asked skills and which ones the seeker is missing
 function StandOut({ company, skills }) {
   const names = skills.map((skill) => skill.name)
   const missing = skills.filter((skill) => !skill.seeker_has).map((skill) => skill.name)
@@ -111,7 +108,7 @@ function StandOut({ company, skills }) {
   )
 }
 
-// Grey shapes in the same layout as the company page, while it loads (wireframe 23)
+// Grey shapes in the same layout as the company page, while it loads
 function CompanyLoading() {
   const line = (width, thin) => (
     <span className={thin ? 'sk sk--line sk--thin' : 'sk sk--line'} style={{ width }} />
@@ -179,7 +176,7 @@ export default function CompanyDetails({ admin = false }) {
   const [standOut, setStandOut] = useState([])
   const [reloadKey, setReloadKey] = useState(0) // "Try again" bumps this to load again
 
-  // Load the signed-in user, then this company. No token or a bad token → Sign In; a company → its own home.
+  // Load the signed-in user, then this company. No token or a bad token -> Sign In; a company -> its own home.
   useEffect(() => {
     if (!localStorage.getItem('token')) {
       navigate('/signin?role=jobseeker', { replace: true })
@@ -198,7 +195,7 @@ export default function CompanyDetails({ admin = false }) {
         user = data.user
       } catch (err) {
         if (ignore) return
-        // The server answered with an error (expired / invalid token) → sign in again
+        // The server answered with an error (expired / invalid token) -> sign in again
         if (err.error) navigate('/signin?role=jobseeker', { replace: true })
         else {
           setError('Could not reach the server')
@@ -213,7 +210,7 @@ export default function CompanyDetails({ admin = false }) {
         return
       }
 
-      // 2. A wrong id in the URL (e.g. /jobseeker/companies/abc) → no need to ask the server
+      // 2. A wrong id in the URL (e.g. /jobseeker/companies/abc) -> no need to ask the server
       if (!isValidId(id)) {
         setStatus('notfound')
         return
@@ -252,7 +249,7 @@ export default function CompanyDetails({ admin = false }) {
     </Link>
   )
 
-  // ---------- Loading / not found / error ----------
+  // Loading / not found / error
   if (status === 'loading') {
     return (
       <main className="container co">
@@ -307,7 +304,7 @@ export default function CompanyDetails({ admin = false }) {
         />
       )}
 
-      {/* ---------- Header ---------- */}
+      {/* Header */}
       <section className="co-hero">
         <div className="co-hero__banner" />
         <div className="co-hero__body">
@@ -335,7 +332,7 @@ export default function CompanyDetails({ admin = false }) {
       </section>
 
       <div className="co-layout">
-        {/* ---------- Left: about + open jobs ---------- */}
+        {/* Left: about + open jobs */}
         <div className="co-main">
           <section className="co-section">
             <h2 className="co-section__title">About {company.name}</h2>
@@ -365,7 +362,7 @@ export default function CompanyDetails({ admin = false }) {
           </section>
         </div>
 
-        {/* ---------- Right: company info + tips ---------- */}
+        {/* Right: company info + tips */}
         <aside className="co-side">
           <section className="co-section">
             <h2 className="co-section__title">Company info</h2>

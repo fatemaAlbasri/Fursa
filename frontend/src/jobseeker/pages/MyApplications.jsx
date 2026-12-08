@@ -22,11 +22,7 @@ import {
 } from '../utils/applicationFormat.js'
 import '../styles/MyApplications.css'
 
-// =====================================================================
-// My applications (/jobseeker/applications).
-// Every job the seeker applied to, with a count per status, status tabs and each one's progress.
-// Data: GET /api/applications → { applications, counts }. A card opens the application's details.
-// =====================================================================
+// my applications page (GET /api/applications)
 
 // Icon in each progress box. The decision box changes once the company decides.
 const STEP_ICONS = {
@@ -45,7 +41,7 @@ const logoInfo = (application) => ({
   company_logo: application.logo_url
 })
 
-// Applied → Shortlisted → Interview → Decision
+// Applied -> Shortlisted -> Interview -> Decision
 function Progress({ application }) {
   return (
     <ol className="ma-progress" aria-label="Progress">
@@ -95,8 +91,7 @@ function ApplicationCard({ application }) {
   )
 }
 
-// Grey shapes in the same layout as the page while it loads 
-// the count boxes, the tabs and three application cards
+// loading placeholders, same layout as the page
 function ApplicationsLoading() {
   const line = (width, thin) => <span className={thin ? 'sk sk--line sk--thin' : 'sk sk--line'} style={{ width }} />
   return (
@@ -152,7 +147,7 @@ export default function MyApplications() {
   const [reloadKey, setReloadKey] = useState(0) // "Try again" bumps this to load again
   const [tab, setTab] = useState('all')
 
-  // Load the signed-in user, then their applications. No token or a bad token → Sign In; a company → its own home.
+  // load the user then their applications (no token -> sign in, company -> its home)
   useEffect(() => {
     if (!localStorage.getItem('token')) {
       navigate('/signin?role=jobseeker', { replace: true })
@@ -171,7 +166,7 @@ export default function MyApplications() {
         user = data.user
       } catch (err) {
         if (ignore) return
-        // The server answered with an error (expired / invalid token) → sign in again
+        // The server answered with an error (expired / invalid token) -> sign in again
         if (err.error) navigate('/signin?role=jobseeker', { replace: true })
         else {
           setError('Could not reach the server')
@@ -208,7 +203,7 @@ export default function MyApplications() {
   const shown = tab === 'all' ? applications : applications.filter((application) => application.status === tab)
   const hasApplications = !loading && !error && applications.length > 0
 
-  // ---------- What goes under the tabs
+  // What goes under the tabs
   let results
   if (loading) {
     results = <ApplicationsLoading />
@@ -252,7 +247,7 @@ export default function MyApplications() {
             </li>
           ))}
         </ul>
-        {/* ---------- Legend ---------- */}
+        {/* Legend */}
         <div className="ma-legend" aria-hidden="true">
           <span className="ma-legend__item">
             <span className="ma-legend__swatch ma-legend__swatch--done" />
@@ -280,7 +275,7 @@ export default function MyApplications() {
 
       {hasApplications && (
         <>
-          {/* ---------- How many in each status ---------- */}
+          {/* How many in each status */}
           <section className="ma-summary" aria-label="Applications by status">
             {Object.entries(STATUS_LABELS).map(([status, label]) => (
               <div key={status} className={`ma-stat ma-stat--${status}`}>
@@ -290,7 +285,7 @@ export default function MyApplications() {
             ))}
           </section>
 
-          {/* ---------- Status tabs (only All shows its count, like the wireframe) ---------- */}
+          {/* Status tabs (only All shows its count) */}
           <div className="ma-tabs" role="group" aria-label="Filter by status">
             {APPLICATION_TABS.map(({ id, label }) => (
               <button

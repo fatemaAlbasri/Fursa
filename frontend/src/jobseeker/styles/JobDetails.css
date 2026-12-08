@@ -1,9 +1,6 @@
-/* ===== Job details (job seeker) =====
-   Uses the brand colours from index.css. Every class here starts with "jd-".
-   Rules that change a shared class (.container, .btn) use two classes,
-   because index.css loads after this file and would win otherwise. */
+/* Job details (job seeker), classes start with "jd-" */
 
-/* colours used only on this page (from the wireframe) */
+/* colours used only on this page */
 .container.jd {
   --jd-green: #127a4b;
   --jd-green-bg: #e3f6ec;
@@ -34,7 +31,7 @@
   color: var(--teal-hover);
 }
 
-/* ---------- White box used by every section ---------- */
+/* White box used by every section */
 .jd-card {
   background: var(--white);
   border: 1px solid var(--gray);
@@ -59,7 +56,7 @@
   overflow-wrap: anywhere;
 }
 
-/* ---------- Header: logo, title, tags, match ring ---------- */
+/* Header: logo, title, tags, match ring */
 .jd-hero {
   flex-direction: row;
   align-items: center;
@@ -175,7 +172,7 @@ img.jd-logo {
   color: var(--slate);
 }
 
-/* ---------- Two columns: details left, apply + company right ---------- */
+/* Two columns: details left, apply + company right */
 .jd-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 320px;
@@ -201,7 +198,7 @@ img.jd-logo {
   color: var(--slate);
 }
 
-/* ---------- Requirements & your match ---------- */
+/* Requirements & your match */
 .jd-skills {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -278,7 +275,7 @@ img.jd-logo {
   color: var(--slate);
 }
 
-/* ---------- Apply panel (navy) ---------- */
+/* Apply panel (navy) */
 .jd-apply {
   background: var(--navy);
   border-color: var(--navy);
@@ -337,7 +334,7 @@ img.jd-logo {
   text-align: center;
 }
 
-/* ---------- About the company ---------- */
+/* About the company */
 .jd-company__meta {
   font-size: 13px;
   color: var(--slate);
@@ -361,7 +358,7 @@ img.jd-logo {
   flex-shrink: 0;
 }
 
-/* ---------- Loading / not found / error ---------- */
+/* Loading / not found / error */
 .jd-state {
   align-items: center;
   text-align: center;
@@ -397,7 +394,7 @@ img.jd-logo {
   }
 }
 
-/* ---------- Smaller screens: one column ---------- */
+/* Smaller screens: one column */
 @media (max-width: 900px) {
   .jd-layout {
     grid-template-columns: 1fr;
@@ -433,7 +430,7 @@ img.jd-logo {
     animation-duration: 2s;
   }
 }
-/* ---------- Company preview (/company/jobs/:id/preview) ---------- */
+/* Company preview (/company/jobs/:id/preview) */
 .jd-preview {
   display: flex;
   align-items: center;
@@ -517,7 +514,7 @@ img.jd-logo {
   height: 13px;
 }
 
-/* ---------- Company name link + tag icons ---------- */
+/* Company name link + tag icons */
 .jd-hero__link {
   color: inherit;
   font-weight: 600;
@@ -538,7 +535,7 @@ img.jd-logo {
   flex-shrink: 0;
 }
 
-/* ---------- "View company page" ---------- */
+/* "View company page" */
 .jd-company__btn {
   display: flex;
   align-items: center;

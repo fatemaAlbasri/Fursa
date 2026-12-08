@@ -17,8 +17,7 @@ const COMPANY_LINKS = [
   { to: '/company/post-job', label: 'Post a job', icon: <PlusIcon /> },
 ];
 
-// Shown on every company page until the admin approves the company,
-// then (if a paid plan was picked at sign up) until that plan is paid for
+// banner until the admin approves the company, then until the picked paid plan is paid
 function ReviewBanner({ company }) {
   if (!company?.status) return null;
   const plan = company.requested_plan;
@@ -69,8 +68,7 @@ function ReviewBanner({ company }) {
   );
 }
 
-// Every /company/... page = top bar + the page underneath.
-// <Outlet /> is where React Router puts the current page (Post a job, View job, ...).
+// every /company page = top bar + the page (<Outlet />)
 export default function CompanyLayout() {
   // First letter of the signed-in company's name, for the Profile button
   const [initial, setInitial] = useState('');
@@ -96,7 +94,7 @@ export default function CompanyLayout() {
         setLogo(user.company?.logo_url || null);
         setLogoBroken(false);
       })
-      .catch(() => {}); // not signed in → the circle stays empty
+      .catch(() => {}); // not signed in -> the circle stays empty
   }, [pathname, changed]);
 
   const avatar = logo && !logoBroken

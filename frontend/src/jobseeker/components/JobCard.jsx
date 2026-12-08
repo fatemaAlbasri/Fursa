@@ -3,27 +3,19 @@ import { formatJobType, formatWorkMode, formatDeadline, matchTier } from '../../
 import CompanyLogo from './CompanyLogo.jsx'
 import { rememberScroll } from '../utils/listScroll.js'
 
-// One job as a wide row, two kinds:
-//   JobMatchRow = Jobs for you (Top 10): tags + why it matches, ring + "View & apply"
-//   JobRow      = All jobs: Top 10 / Applied badges, what's missing, ring + "View job"
-// The whole row opens the job (the title link covers the row); the company name and the
-// button still work on their own. index staggers the fade-in a little, job by job.
+// job row: JobMatchRow for Jobs for you, JobRow for All jobs. the whole row opens the job
 
 const fadeIn = (index) => ({ animationDelay: `${Math.min(index, 8) * 40}ms` })
 const jobPath = (job) => `/jobseeker/jobs/${job.id}`
 
-// sent with the link, so the job page's "Back" returns to this exact list (filters and page too);
-// onClick remembers how far down the list was, to scroll back there
+// so Back on the job page returns to this list and scroll position
 function useBackState() {
   const { pathname, search } = useLocation()
   const from = pathname + search
   return { state: { from }, onClick: () => rememberScroll(from) }
 }
 
-// The signed-in seeker's match for this job (match_score from GET /api/jobs).
-// null = not scored yet → no ring; 0 is a real score and is shown.
-// Colour: teal 80+, amber below 80; muted = pale red, the seeker doesn't qualify.
-// The coloured part fills up when the row appears (circle length 2πr = 157.08 for r = 25).
+// match ring: null = not scored, teal 80+, amber below, pale red = not qualified
 function MatchRing({ score, muted }) {
   if (score == null) return null
   return (
@@ -66,8 +58,7 @@ function Title({ job }) {
   )
 }
 
-// "Company · Manama · Hybrid · Deadline 1 Dec" — each part stays on one line when it wraps,
-// and the dot at the start of a wrapped line is hidden (see .jfy-meta in the CSS)
+// meta line, the dot at the start of a wrapped line is hidden (see .jfy-meta)
 function Meta({ job, withMode }) {
   return (
     <p className="jfy-meta">
@@ -197,7 +188,7 @@ export function JobMatchRow({ job, index }) {
   )
 }
 
-// Grey placeholder rows in the same shape, while the jobs load 
+// Grey placeholder rows in the same shape, while the jobs load
 export function JobMatchRowsLoading({ count = 4 }) {
   return (
     <div className="jfy-match-list" role="status" aria-label="Loading jobs">

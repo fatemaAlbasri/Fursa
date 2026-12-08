@@ -4,7 +4,7 @@ export const OPTIMIZER_PATH = '/jobseeker/cv-optimizer'
 export const REPORT_PATH = '/jobseeker/cv-optimizer/report'
 export const PAY_PATH = '/jobseeker/cv-optimizer/pay'
 
-// 2.2 → "2.200" (Bahraini dinar has 3 decimals)
+// 2.2 -> "2.200" (Bahraini dinar has 3 decimals)
 export const formatBhd = (value) => Number(value).toFixed(3)
 
 // en-GB writes "Sept", so the month comes from en-US: "3 Nov" / "3 Nov 2026"

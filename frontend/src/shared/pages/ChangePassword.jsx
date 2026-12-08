@@ -28,7 +28,7 @@ export default function ChangePassword({ role }) {
   const [alert, setAlert] = useState(null) // { type: 'success' | 'error', text }
   const [loading, setLoading] = useState(false)
 
-  // Load the logged-in user's email. No token or a bad token → Sign In.
+  // Load the logged-in user's email. No token or a bad token -> Sign In.
   useEffect(() => {
     if (!localStorage.getItem('token')) {
       navigate(`/signin?role=${role}`, { replace: true })
@@ -48,7 +48,7 @@ export default function ChangePassword({ role }) {
       })
       .catch((err) => {
         if (ignore) return
-        // The server answered with an error (expired / invalid token) → sign in again
+        // The server answered with an error (expired / invalid token) -> sign in again
         if (err.error) navigate(`/signin?role=${role}`, { replace: true })
         else setAlert({ type: 'error', text: 'Could not reach the server' })
       })

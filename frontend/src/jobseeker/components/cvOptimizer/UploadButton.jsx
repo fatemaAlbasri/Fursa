@@ -1,8 +1,7 @@
 import { useRef, useState } from 'react'
 import { CV_ACCEPT, checkCvFile } from '../../utils/cvOptimizerApi.js'
 
-// Opens the file picker and uploads the chosen CV (POST /api/cv), with the backend's rules checked first.
-// onUpload(file) → { error } | { warning }; onNotice({ type, text }) shows the outcome on the page.
+// picks a CV file and uploads it (POST /api/cv)
 export default function UploadButton({ onUpload, onNotice, className, children }) {
   const input = useRef(null)
   const [busy, setBusy] = useState(false)

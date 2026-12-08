@@ -59,8 +59,7 @@ const BriefcaseIcon = () => (
   </svg>
 );
 
-// Fade sections in as they scroll into view: anything with class "reveal" gets "is-visible".
-// `--d` (a CSS delay) staggers items that sit side by side.
+// fade sections in on scroll (.reveal -> .is-visible)
 function useReveal() {
   useEffect(() => {
     const items = document.querySelectorAll('.landing .reveal');

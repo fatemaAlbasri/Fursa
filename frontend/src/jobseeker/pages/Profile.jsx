@@ -13,13 +13,7 @@ import AccountCard from '../components/profile/AccountCard.jsx'
 import { CapIcon } from '../components/profile/ProfileParts.jsx'
 import '../styles/Profile.css'
 
-// =====================================================================
-// Profile (/jobseeker/profile).
-// Header (wireframe 11: banner, initials, name, major · status and join date chips, Log out) and one card per section:
-// Personal details, My skills, Job preferences, My CV, Account.
-// Data: GET /api/profile (the signed-in seeker only). Each card saves through its own endpoint
-// and only changes its own fields, so editing one section never touches another.
-// =====================================================================
+// seeker profile page, each card saves on its own
 
 // "Joined Oct 2026"
 const joined = (date) => (date ? new Date(date).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) : '')
@@ -66,7 +60,7 @@ function ProfileHeader({ profile, onLogout, loggingOut }) {
   )
 }
 
-// Grey shapes in the same layout as the page while it loads (wireframe 23)
+// Grey shapes in the same layout as the page while it loads
 function ProfileLoading() {
   const line = (width, thin) => <span className={thin ? 'sk sk--line sk--thin' : 'sk sk--line'} style={{ width }} />
   const head = (
@@ -159,7 +153,7 @@ export default function Profile() {
     return () => window.removeEventListener('keydown', onKey)
   }, [confirmLogout, loggingOut])
 
-  // Load the signed-in user's profile. No token or a bad token → Sign In; a company → its own home.
+  // Load the signed-in user's profile. No token or a bad token -> Sign In; a company -> its own home.
   useEffect(() => {
     if (!localStorage.getItem('token')) {
       navigate('/signin?role=jobseeker', { replace: true })
@@ -180,7 +174,7 @@ export default function Profile() {
       })
       .catch((err) => {
         if (ignore) return
-        // The server answered with an error (expired / invalid token) → sign in again
+        // The server answered with an error (expired / invalid token) -> sign in again
         if (err.error === 'Please sign in' || err.error?.startsWith('Session expired')) {
           navigate('/signin?role=jobseeker', { replace: true })
           return

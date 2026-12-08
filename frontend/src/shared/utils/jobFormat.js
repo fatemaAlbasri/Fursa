@@ -18,7 +18,7 @@ export function formatSalary(salary) {
   return `BHD ${Number(salary).toLocaleString('en-US', { maximumFractionDigits: 3 })}`
 }
 
-// Deadline → "30 Oct 2026"
+// Deadline -> "30 Oct 2026"
 export function formatDeadline(deadline) {
   if (!deadline) return ''
   const date = new Date(deadline)
@@ -30,7 +30,7 @@ export function formatDeadline(deadline) {
   })
 }
 
-// Any date → "YYYY-MM-DD" for <input type="date"> (uses local time, so the day doesn't shift)
+// Any date -> "YYYY-MM-DD" for <input type="date"> (uses local time, so the day doesn't shift)
 export function toDateInput(date) {
   if (!date) return ''
   const d = new Date(date)
@@ -50,14 +50,14 @@ export function daysLeft(deadline) {
   return Math.round((end - today) / (24 * 60 * 60 * 1000))
 }
 
-// 0 → "Last day", 1 → "1 day left", 18 → "18 days left"
+// 0 -> "Last day", 1 -> "1 day left", 18 -> "18 days left"
 export function daysLeftText(days) {
   if (days == null || days < 0) return ''
   if (days === 0) return 'Last day'
   return days === 1 ? '1 day left' : `${days} days left`
 }
 
-// min_years / max_years → "0–2 years", "3+ years" or "No experience needed"
+// min_years / max_years -> "0–2 years", "3+ years" or "No experience needed"
 export function formatExperience(min, max) {
   if (!min && !max) return 'No experience needed'
   if (max == null) return `${min}+ years`
@@ -65,7 +65,7 @@ export function formatExperience(min, max) {
   return `${min}–${max} years`
 }
 
-// Responsibilities are saved as one text, one per line → list (drops "-" or "•" at the start)
+// Responsibilities are saved as one text, one per line -> list (drops "-" or "•" at the start)
 export function splitLines(text) {
   return (text || '')
     .split('\n')
@@ -73,11 +73,11 @@ export function splitLines(text) {
     .filter(Boolean)
 }
 
-// Letter in the coloured box when the company has no logo: "Nakhla Tech" → "N"
+// Letter in the coloured box when the company has no logo: "Nakhla Tech" -> "N"
 export const companyInitial = (name) =>
   (name || '?').trim().charAt(0).toUpperCase()
 
-// "Fatima" + "Ali" → "FA" (profile button in the navbar)
+// "Fatima" + "Ali" -> "FA" (profile button in the navbar)
 export function userInitials(firstName, lastName) {
   return `${(firstName || '').charAt(0)}${(lastName || '').charAt(0)}`.toUpperCase()
 }
@@ -90,7 +90,5 @@ export function greeting(now = new Date()) {
   return 'Good evening'
 }
 
-// Ring colour for a match score: 80+ strong (teal), below 80 amber.
-// 80 is the backend's "strong" limit (services/scoring.js). Jobs the seeker doesn't
-// qualify for (missing a must-have) are pale red instead, whatever the score.
+// ring colour: 80+ teal, below 80 amber, pale red if not qualified
 export const matchTier = (score) => (score >= 80 ? 'strong' : 'good')

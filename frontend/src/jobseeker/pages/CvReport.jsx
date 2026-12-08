@@ -15,8 +15,7 @@ import '../styles/CvOptimizer.css'
 
 const MISSING_SHOWN = 4 // "Show all N tips" opens the rest
 
-// Advanced CV report (wireframe 9): only for a review that has been unlocked; otherwise back to the optimizer page.
-// CV strength, every rewrite to accept or dismiss, what only the seeker can add, the improved CV and the comparison.
+// Advanced CV report, only after unlocking
 export default function CvReport() {
   const cv = useCvReview()
   const { phase, review, user } = cv
@@ -28,7 +27,7 @@ export default function CvReport() {
   const leavingRef = useRef(false)
   const [allMissing, setAllMissing] = useState(false)
 
-  // Opened from a line's "1 suggestion →" on the optimizer page: scroll to that card
+  // Opened from a line's "1 suggestion ->" on the optimizer page: scroll to that card
   const ready = phase === 'ready' && review?.isAdvanced
   useEffect(() => {
     if (!ready || !location.hash) return
@@ -73,9 +72,7 @@ export default function CvReport() {
     </>
   )
 
-  // A new CV has no review yet: the optimizer page takes it from here.
-  // While uploading, this page shows a loading state instead of redirecting on its own,
-  // so the outcome message can be handed to the optimizer page (it is shown there).
+  // new CV with no review: show loading and let the optimizer page show the message
   async function uploadNew(file) {
     leavingRef.current = true
     setLeaving(true)
@@ -93,7 +90,7 @@ export default function CvReport() {
 
   const total = review.suggestions.length
   const missing = allMissing ? review.missing : review.missing.slice(0, MISSING_SHOWN)
-  // a line's "1 suggestion →" in the CV: its card is on this page
+  // a line's "1 suggestion ->" in the CV: its card is on this page
   const jumpTo = (id) => document.getElementById(`cvo-s-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
 
   return (
@@ -101,7 +98,7 @@ export default function CvReport() {
       <PageHead title="Advanced CV report" sub={sub} badge="Advanced" />
       {noticeBar}
 
-      {/* ---------- CV strength: now → if you accept all → if you add what's missing ---------- */}
+      {/* CV strength: now -> if you accept all -> if you add what's missing */}
       <Panel
         title="Your CV strength"
         sub={`${accepted} of ${total} ${total === 1 ? 'suggestion' : 'suggestions'} accepted · your score updates as you decide`}
@@ -126,7 +123,7 @@ export default function CvReport() {
       </Panel>
 
       <div className="cvo-cols cvo-cols--opt">
-        {/* ---------- Left: every rewrite, then what only you can add ---------- */}
+        {/* Left: every rewrite, then what only you can add */}
         <div className="cvo-col">
           <Panel
             title="Section-by-section rewrite"
@@ -173,7 +170,7 @@ export default function CvReport() {
           )}
         </div>
 
-        {/* ---------- Right: the improved CV, how it compares, the receipt ---------- */}
+        {/* Right: the improved CV, how it compares, the receipt */}
         <div className="cvo-col">
           <CvPreview
             review={review}

@@ -6,8 +6,8 @@ import { ButtonSpinner } from '../../shared/components/Loading.jsx'
 import { CardIcon } from '../../shared/components/icons.jsx'
 import '../styles/Payment.css'
 
-// Card form + order summary, used by the Payment page and by company sign up (step 3).
-// pilot version: the card is only checked here, it's never sent or saved
+// card form + order summary (plan payment, company sign up, CV report)
+// the card is only checked here, never sent or saved
 
 const EMPTY = { name: '', number: '', expiry: '', cvv: '' }
 
@@ -65,9 +65,7 @@ function planOrder(plan, company) {
   }
 }
 
-// `plan` = a plan from /api/plans, `company` = name for the summary,
-// or `order` = { name, sub, features, subtotal, vat, total, note } for anything else (the Advanced CV report).
-// `onPay({ emailReceipt })` runs once the card looks valid, `busy` = paying right now
+// plan or order = what the summary shows, onPay runs once the card looks valid
 export default function PaymentForm({ plan, company, order, busy, onPay }) {
   const o = order || planOrder(plan, company)
   const [card, setCard] = useState(EMPTY)

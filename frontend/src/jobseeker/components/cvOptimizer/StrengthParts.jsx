@@ -1,9 +1,8 @@
 import { scoreTone } from '../../utils/cvFormat.js'
 
-// Pieces both optimizer pages share (wireframes 8 and 9)
+// Pieces both optimizer pages share
 
-// Score out of 100 in a ring: red under 50, amber under 75, green from 75 (scoreTone).
-// faded = a score you could reach, not the one you have now. Circle length 2πr = 301.6 for r = 48.
+// score ring: red under 50, amber under 75, green 75+. faded = reachable score
 export function StrengthRing({ score, label, sub, faded }) {
   return (
     <div className="cvo-ring2">
@@ -50,7 +49,7 @@ export function Panel({ title, sub, action, className = '', children, ...rest })
   )
 }
 
-// While the review loads: grey shapes in the same layout (wireframe 23)
+// While the review loads: grey shapes in the same layout
 export function ReviewLoading({ label = 'Loading your CV review' }) {
   const line = (width, thin) => <span className={thin ? 'sk sk--line sk--thin' : 'sk sk--line'} style={{ width }} />
   return (

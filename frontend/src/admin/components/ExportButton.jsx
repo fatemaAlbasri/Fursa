@@ -2,11 +2,7 @@ import { useState } from 'react'
 import { DownloadIcon } from '../../shared/components/icons.jsx'
 import { downloadPdf as downloadFile } from '../../jobseeker/utils/cvOptimizerApi.js'
 
-// "Export CSV (7)" on the admin lists: downloads every row of the current tab + search.
-// path  = '/admin/jobs/export', query = list.exportQuery
-// name  = 'jobs', filter = the tab's label when it isn't "All" (e.g. 'Active'), searched = a search is on
-// count = rows in the file (data.total) → shown on the button so the admin sees a filter is on
-// File: fursa-jobs-2026-11-27.csv, fursa-jobs-active-2026-11-27.csv, fursa-jobs-active-search-2026-11-27.csv
+// "Export CSV" button: downloads every row of the current tab + search
 
 const slug = (text) =>
   text

@@ -7,8 +7,7 @@ import { OPTIMIZER_PATH, REPORT_PATH } from '../utils/cvFormat.js'
 import { ErrorState } from '../components/cvOptimizer/PageParts.jsx'
 import '../styles/CvOptimizer.css'
 
-// Payment: Advanced CV report. The same card form + order summary as a company plan,
-// then "Payment successful" → Open my report.
+// Advanced CV report payment
 
 const ITEM = 'Advanced CV report'
 
@@ -55,7 +54,7 @@ export default function CvPayment() {
     )
   }
 
-  // Nothing to pay for here: not reviewed yet / nothing locked → the optimizer; already paid → the report
+  // Nothing to pay for here: not reviewed yet / nothing locked -> the optimizer; already paid -> the report
   if (phase !== 'ready') return <Navigate to={OPTIMIZER_PATH} replace />
   // (not while paying: the review turns Advanced a moment before "Payment successful" shows)
   if (review.isAdvanced && !busy) return <Navigate to={REPORT_PATH} replace />

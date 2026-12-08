@@ -2,13 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { BellIcon } from './icons.jsx';
 
-// Shared top menu. `links` = [{ to, label }] or [{ href: "#section", label }], `tag` = small label after the logo (e.g. "Employer"),
-// `right` = anything shown on the right side (sign-in link, back button, profile...).
-// A link can also have `icon` (an icon from icons.jsx) and `soon: true` = page not built yet:
-// it is shown in the menu but can't be clicked.
-// On small screens the links go inside a menu button.
-// menuExtra = extra stuff to show at the bottom of that menu (used for the sign in buttons on phones)
-// home = where the logo goes (the landing page unless given)
+// shared top navbar (links, tag, right side). on small screens the links go in a menu
 export default function Navbar({ tag, links = [], right, menuExtra, home = '/' }) {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
@@ -35,7 +29,7 @@ export default function Navbar({ tag, links = [], right, menuExtra, home = '/' }
     const place = () => {
       const nav = navRef.current;
       const active = nav?.querySelector('.topbar__link--active');
-      // no open link, or the ☰ menu layout (links under each other) → no sliding pill
+      // no open link, or the ☰ menu layout (links under each other) -> no sliding pill
       if (!active || getComputedStyle(nav).flexDirection === 'column') return setPill(null);
       setPill({ left: active.offsetLeft, width: active.offsetWidth });
     };
@@ -75,10 +69,10 @@ export default function Navbar({ tag, links = [], right, menuExtra, home = '/' }
               {l.icon}{l.label}
             </span>
           ) : l.href ? (
-            // in-page anchor (e.g. landing sections) — NavLink would mark every hash link active
+            // in-page anchor (e.g. landing sections) - NavLink would mark every hash link active
             <a key={l.href} href={l.href} className="topbar__link">{l.icon}{l.label}</a>
           ) : (
-            // NavLink stays active on its sub-pages too (Jobs for you → All jobs, a job's details)
+            // NavLink stays active on its sub-pages too (Jobs for you -> All jobs, a job's details)
             <NavLink key={l.to} to={l.to}
               className={({ isActive }) => (isActive ? 'topbar__link topbar__link--active' : 'topbar__link')}>
               {l.icon}{l.label}
@@ -101,11 +95,7 @@ export default function Navbar({ tag, links = [], right, menuExtra, home = '/' }
   );
 }
 
-// Right side for signed-in pages: notifications bell + round avatar with "Profile".
-// `avatar` = what goes in the circle, e.g. the user's initials.
-// `bell` = a working bell (e.g. the job seeker's NotificationBell); without it the bell is visual only.
-// `to` = the profile page's path: "Profile" becomes a link (teal while that page is open).
-// Without `to` it is visual only and can't be clicked.
+// right side for logged in pages: bell + avatar (to = profile link)
 export function NavbarAccount({ avatar, bell, to }) {
   const content = (
     <>

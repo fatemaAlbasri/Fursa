@@ -4,11 +4,7 @@ import { pointsLabel } from '../../utils/cvFormat.js'
 
 const STATUS_LABEL = { accepted: 'Accepted', pending: 'Not decided yet', dismissed: 'Dismissed' }
 
-// One rewrite: section, points, Before / After, why, and Accept · Dismiss (or Undo once decided).
-// variant "preview" = the free card on the optimizer page, "report" = a card in the Advanced report.
-// onDecide(id, status) saves the status and returns an error message or null.
-// busy = any suggestion is saving (buttons disabled on every card); saving = this one is.
-// plain = no card box of its own (when it sits inside another card).
+// one rewrite card with Accept / Dismiss (or Undo)
 export default function SuggestionCard({ suggestion: s, variant = 'report', busy = false, saving = false, plain = false, onDecide }) {
   const [error, setError] = useState('')
   const isNew = !s.beforeText // a section the CV doesn't have yet
