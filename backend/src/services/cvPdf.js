@@ -6,7 +6,7 @@ const TEAL = '#0f766e'
 const GREY = '#64748b'
 const INK = '#1e293b'
 
-// The built-in PDF fonts only have Western letters (Windows-1252)
+// default pdf fonts only support Windows-1252
 const WIN_ANSI = /^[\x20-\x7e\xa0-\xff\n–—‘’“”•…€™]$/u
 
 function assertPrintable(text) {
@@ -18,7 +18,7 @@ function assertPrintable(text) {
   }
 }
 
-// Drops icons from the CV and simplifies accented letters the font doesn't have
+// remove icons and replace accented letters the font can't show
 function printable(text) {
   return [...text.replace(/\t/g, ' ').replace(/→/g, '>')]
     .map((c) => {
@@ -41,7 +41,7 @@ function toBuffer(draw, options = {}) {
   })
 }
 
-// Improved CV look: black text, grey rules under headings, blue links
+// improved CV style: black text, grey lines under headings, blue links
 const BLACK = '#000000'
 const RULE = '#9e9e9e'
 const LINK = '#1155cc'
@@ -49,7 +49,7 @@ const BODY_SIZE = 10.5
 
 const MONTH = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?'
 const WHEN = `(?:${MONTH}\\s+)?(?:19|20)\\d{2}`
-// A date at the end of a line ("Jun 2025 - Sep 2025", "Exp Jan 2027"): needs a month, a range or "Exp" so "since 2020" stays text
+// date at end of line ("Jun 2025 - Sep 2025", "Exp Jan 2027"). needs a month, range or Exp so "since 2020" isn't matched
 const DATE_END = new RegExp(
   `\\s+((?:exp\\.?\\s+${WHEN})|(?:${WHEN}\\s*[-–—]\\s*(?:${WHEN}|present|now|current))|(?:${MONTH}\\s+(?:19|20)\\d{2}))$`,
   'i'
@@ -61,7 +61,7 @@ const SUB_LABEL = /^[A-Za-z][A-Za-z &]{1,30}:$/
 const CONTACT = /@|\+?\d[\d\s-]{6,}|linkedin|github|https?:|www\./i
 const LINK_PART = /@|linkedin|github|https?:|www\./i
 
-// Writes text in pieces with their own font and colour, on one flowing paragraph
+// write text with different fonts/colors in one paragraph
 function writeRuns(doc, runs, { x, y = doc.y, width, align = 'left' }) {
   runs.forEach((run, i) => {
     const opts = { width, align, lineGap: 1.5, continued: i < runs.length - 1, underline: !!run.underline }
@@ -71,7 +71,7 @@ function writeRuns(doc, runs, { x, y = doc.y, width, align = 'left' }) {
   })
 }
 
-// "Tools Used: React, Node.js" -> bold label, plain rest
+// "Tools Used: React, Node.js" -> label in bold
 const labelled = (text) => {
   const match = text.match(LABEL)
   return match && match[1].split(/\s+/).length <= 6
@@ -89,7 +89,7 @@ function cvHeading(doc, title) {
   doc.y = lineY + 10
 }
 
-// "a | b | c" centred, wrapping at the separators when it doesn't fit (pdfkit can't centre mixed runs itself)
+// "a | b | c" centered, wraps at the | (pdfkit can't center mixed text)
 function centredParts(doc, parts, left, width, { bold = false, size = BODY_SIZE } = {}) {
   const font = bold ? 'Helvetica-Bold' : 'Helvetica'
   doc.font(font).fontSize(size)
@@ -114,11 +114,11 @@ function centredParts(doc, parts, left, width, { bold = false, size = BODY_SIZE 
   }
 }
 
-// Words that make a header part a job title or field ("Junior Frontend Developer", "Cloud Computing")
+// words that mean it's a job title or field ("Junior Frontend Developer", "Cloud Computing")
 const TITLE_WORD = /\b(engineer\w*|develop\w*|graduate|student|science|computing|design\w*|analyst|manager|specialist|consultant|intern|accountant|technician|officer|scientist|architect|administrator|programmer|marketing|finance|business|technology|cloud|data|software|frontend|backend|full.?stack)\b/i
 
-// Name, then the title/specialisation line, then contact details, centred like a classic CV.
-// Title and contact parts can share one line in the text ("CS Graduate | Developer noor@x.com | +973..."), so they're split up
+// name, then title line, then contact info, all centered.
+// title and contact can be on the same line in the text so we split them
 function cvHeader(doc, name, headerLines) {
   const { left } = doc.page.margins
   const width = doc.page.width - left - doc.page.margins.right
@@ -144,14 +144,14 @@ function cvHeader(doc, name, headerLines) {
   }
 }
 
-// Longer capital headings ("SOFTWARE ENGINEERING EXPERIENCE") count here too, only for the layout
+// longer capital headings ("SOFTWARE ENGINEERING EXPERIENCE") count too, just for layout
 const capsHeading = (line) => /^[A-Z][A-Z &/]{3,44}:?$/.test(line) && line.split(/\s+/).length <= 5
 const anyHeading = (line) => isHeading(line) || capsHeading(line)
 
 const DATE_ONLY = new RegExp(`^(?:exp\\.?\\s+)?${WHEN}(?:\\s*[-–—]\\s*(?:${WHEN}|present|now|current))?$`, 'i')
 const ENDS_OPEN = new RegExp(`(,|-|–|&|\\b(?:and|or|of|the|to|with|in|for|at|exp|${MONTH}))$`, 'i')
 
-// Joins lines the PDF reader broke in the middle of a sentence or a date
+// join lines the pdf reader split in the middle
 function joinBrokenLines(lines) {
   const out = []
   for (const raw of lines) {
@@ -165,16 +165,16 @@ function joinBrokenLines(lines) {
   return out
 }
 
-// The improved CV. Built from the CV's text, so the original design isn't kept, but it follows a clean classic layout
+// improved CV pdf. made from the text so the original design is lost, uses a simple classic layout
 async function renderCv(text) {
   assertPrintable(text)
   const allLines = printable(text.replace(/[●■◦○◆►]/g, '•')).split('\n')
-  // The first line is the name, unless the CV starts straight with a section ("Summary", "Skills"…):
-  // then there is no name, and that heading stays a heading instead of being printed big as the name
+  // first line is the name, unless the CV starts with a section like "Summary" or "Skills"
+  // in that case there's no name and we keep it as a heading
   const hasName = Boolean(allLines[0]?.trim()) && !anyHeading(allLines[0])
   const [name = '', ...rawLines] = hasName ? allLines : ['', ...allLines]
   const lines = joinBrokenLines(rawLines)
-  // When the CV writes headings in capitals, "Projects:" under a job is a sub-label, not a new section
+  // if headings are in caps then "Projects:" under a job is just a sub label
   const capsStyle = lines.some((l) => anyHeading(l) && l === l.toUpperCase())
   const sectionHeading = (l) => anyHeading(l) && !(capsStyle && l !== l.toUpperCase() && l.endsWith(':'))
   const firstHeading = lines.findIndex(sectionHeading)
@@ -186,7 +186,7 @@ async function renderCv(text) {
     const fullWidth = doc.page.width - left - doc.page.margins.right
     cvHeader(doc, name, headerLines)
 
-    // Wrapped lines of a bullet keep the bullet's indent until a blank line or heading
+    // wrapped bullet lines keep the indent until a blank line or heading
     let indent = 0
     const content = lines.slice(headerEnd)
     for (let i = 0; i < content.length; i++) {
@@ -218,7 +218,7 @@ async function renderCv(text) {
 
       const date = body.match(DATE_END)
       if (date) {
-        // Title in bold up to the first comma, the rest plain, the date bold on the right
+        // bold title until the first comma, rest normal, date bold on the right
         const main = body.slice(0, date.index)
         const comma = main.indexOf(',')
         const withLabel = labelled(main)
@@ -239,7 +239,7 @@ async function renderCv(text) {
         writeRuns(doc, [{ text: body, underline: true }], { x, y, width })
       } else if (!bullet && !number && !indent && ITEM_BULLET.test(content[i + 1] || '') &&
         body.split(/\s+/).length <= 10 && !/[.:]$/.test(body)) {
-        // A short line right above bullets is a job or project title ("Software Development Intern")
+        // short line before bullets = job/project title
         writeRuns(doc, [{ text: body, bold: true }], { x, y, width })
       } else {
         writeRuns(doc, labelled(body), { x, y, width, align: indent ? 'left' : 'justify' })
@@ -251,7 +251,7 @@ async function renderCv(text) {
 
 const SECTION_TITLES = { summary: 'Summary', projects: 'Projects', skills: 'Skills', education: 'Education', layout: 'Layout' }
 
-// Report colours: each meaning has a strong colour for text and a pale one for backgrounds
+// report colors (dark for text, light for backgrounds)
 const RED = { text: '#b91c1c', bg: '#fef2f2' }
 const GREEN = { text: '#15803d', bg: '#f0fdf4' }
 const AMBER = { text: '#b45309', bg: '#fffbeb' }
@@ -266,7 +266,7 @@ const STATUS = {
 const sectionName = (key) => SECTION_TITLES[key] || (key ? key[0].toUpperCase() + key.slice(1) : 'General')
 const scoreColour = (score) => (score >= 75 ? GREEN.text : score >= 50 ? AMBER.text : RED.text)
 
-// Small rounded label, returns its width
+// small rounded tag, returns width
 function pill(doc, text, x, y, { text: color, bg }) {
   doc.font('Helvetica-Bold').fontSize(7.5)
   const w = doc.widthOfString(text) + 12
@@ -275,7 +275,7 @@ function pill(doc, text, x, y, { text: color, bg }) {
   return w
 }
 
-// Numbered section heading with a short explanation under it
+// numbered section title + short description
 function reportHeading(doc, number, title, note) {
   doc.moveDown(1.2)
   if (doc.y > doc.page.height - 160) doc.addPage()
@@ -288,7 +288,7 @@ function reportHeading(doc, number, title, note) {
   doc.y += 10
 }
 
-// Score card: big number, label and a bar out of 100
+// score card: number, label, bar out of 100
 function scoreCard(doc, { x, y, w, label, score }) {
   const h = 78
   doc.roundedRect(x, y, w, h, 8).fill(SLATE.bg)
@@ -300,7 +300,7 @@ function scoreCard(doc, { x, y, w, label, score }) {
   doc.roundedRect(x + 14, y + h - 16, Math.max(6, (barW * Math.min(score, 100)) / 100), 6, 3).fill(scoreColour(score))
 }
 
-// Pale box with a coloured bar on the left: a label and the text
+// light box with a colored bar on the left
 function textBox(doc, { x, y, w, label, text, colour, italic = false }) {
   const textW = w - 26
   doc.font(italic ? 'Helvetica-Oblique' : 'Helvetica').fontSize(10)
@@ -318,7 +318,7 @@ function boxHeight(doc, text, w, italic = false) {
   return doc.heightOfString(text, { width: w - 26, lineGap: 1.5 }) + 30
 }
 
-// The advanced report: score, every suggestion, what to add, and the comparison
+// advanced report pdf: score, suggestions, missing stuff, comparison
 async function renderReport({ review, suggestions, missing, reachable = review.potential_score, major, fileName }) {
   const all = [fileName, major, ...suggestions.flatMap((s) => [s.before_text, s.after_text, s.reason || ''])].join('\n')
   assertPrintable(all)
@@ -331,15 +331,15 @@ async function renderReport({ review, suggestions, missing, reachable = review.p
     const { left } = doc.page.margins
     const width = doc.page.width - left - doc.page.margins.right
 
-    // Title band
+    // header
     doc.rect(0, 0, doc.page.width, 92).fill(TEAL)
     doc.font('Helvetica-Bold').fontSize(22).fillColor('#ffffff').text('Advanced CV Report', left, 30)
     doc.font('Helvetica').fontSize(10).fillColor('#ccfbf1')
       .text(`${printable(fileName)}   |   ${field}   |   ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`, left, 58, { width })
     doc.y = 120
 
-    // Scores: now -> after the rewrites -> what they can reach by adding what's missing.
-    // The third card shows the rewrites are a first step, not the ceiling
+    // 3 scores: now, after rewrites, max if they add the missing stuff.
+    // shows that the rewrites aren't the limit
     const cards = [
       { label: 'Your CV strength now', score: review.strength_score },
       { label: 'After the rewrites below', score: review.potential_score },
@@ -351,7 +351,7 @@ async function renderReport({ review, suggestions, missing, reachable = review.p
     cards.forEach((card, i) => scoreCard(doc, { x: left + i * (cardW + gap), y: cardsY, w: cardW, ...card }))
     doc.y = cardsY + 92
 
-    // At a glance
+    // summary
     const extra = Math.max(0, reachable - review.potential_score)
     const glance = [
       `${suggestions.length} rewrite${suggestions.length === 1 ? '' : 's'} ready to use${gain ? ` (up to +${gain} points)` : ''}`,
@@ -370,7 +370,7 @@ async function renderReport({ review, suggestions, missing, reachable = review.p
     doc.font('Helvetica-Oblique').fontSize(8.5).fillColor(GREY)
       .text('Every suggestion uses only what is already in your CV. We never add facts for you.', left, doc.y + 8, { width })
 
-    // 1. Rewrites
+    // 1. rewrites
     reportHeading(doc, 1, 'Section-by-section rewrite', 'Replace the "Before" text in your CV with the "After" text.')
     suggestions.forEach((s, i) => {
       const before = printable(s.before_text || '') || 'Not in your CV yet'
@@ -397,7 +397,7 @@ async function renderReport({ review, suggestions, missing, reachable = review.p
     })
     if (!suggestions.length) doc.font('Helvetica').fontSize(10).fillColor(GREY).text('No rewrites needed.', left)
 
-    // 2. Missing content
+    // 2. missing
     if (missing.length) {
       reportHeading(doc, 2, 'What only you can add', 'Still missing after the changes above. Add these only if they are true for you.')
       for (const m of missing) {
@@ -414,7 +414,7 @@ async function renderReport({ review, suggestions, missing, reachable = review.p
         doc.y = y + h + 6
       }
 
-      // Next step: the missing items only count once they're in the CV and it's uploaded again
+      // missing stuff only counts after they add it and upload again
       const note = `Add the items above that are true for you, then upload your CV again to get your new score${extra ? ` (up to ${reachable} / 100)` : ''}.`
       doc.font('Helvetica').fontSize(10)
       const h = doc.heightOfString(note, { width: width - 32 }) + 34
@@ -428,7 +428,7 @@ async function renderReport({ review, suggestions, missing, reachable = review.p
       doc.y = y + h
     }
 
-    // 3. Comparison
+    // 3. comparison
     reportHeading(doc, missing.length ? 3 : 2, `How your CV compares with strong ${field} CVs`,
       `What strong entry-level CVs usually include. After the changes above, yours has ${metCount} of ${comparison.length}.`)
     comparison.forEach(({ label, met }, i) => {
@@ -444,7 +444,7 @@ async function renderReport({ review, suggestions, missing, reachable = review.p
       doc.y = y + 26
     })
 
-    // Page numbers
+    // page numbers
     const range = doc.bufferedPageRange()
     for (let i = range.start; i < range.start + range.count; i++) {
       doc.switchToPage(i)

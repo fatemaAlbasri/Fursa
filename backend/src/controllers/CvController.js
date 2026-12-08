@@ -17,7 +17,7 @@ async function parse(req, res, next) {
   }
 }
 
-// Logged-in seeker uploads a new CV: it becomes the current one and is parsed
+// seeker uploads a new CV, it becomes the current one and gets parsed
 async function upload(req, res, next) {
   const file = req.file
   if (!file) return res.status(400).json({ error: 'Please upload your CV', fields: { cv: 'Required' } })
@@ -32,7 +32,7 @@ async function upload(req, res, next) {
   }
   try {
     await client.query('BEGIN')
-    // Old CVs stay (past applications point to them) but are no longer current
+    // keep old CVs (past applications use them), just not current
     await client.query('UPDATE resumes SET is_current = false WHERE seeker_id = $1 AND is_current', [req.user.id])
     const { rows } = await client.query(
       `INSERT INTO resumes (seeker_id, file_name, file_url) VALUES ($1, $2, $3) RETURNING id`,
@@ -43,14 +43,14 @@ async function upload(req, res, next) {
   } catch (err) {
     await client.query('ROLLBACK')
     removeFiles([file])
-    // 23503 = no seeker_profiles row for this user
+    // 23503 = no seeker_profiles row
     if (err.code === '23503') return res.status(403).json({ error: 'Only job seekers can upload a CV' })
     return next(err)
   } finally {
     client.release()
   }
 
-  // The CV is saved even if it can't be read; parsed stays null in that case
+  // still save the CV even if parsing fails (parsed = null)
   let parsed = null
   let source = null
   let warning
@@ -61,14 +61,13 @@ async function upload(req, res, next) {
   } catch (err) {
     if (err.status !== 422) console.error('CV parsing failed:', err)
     warning = err.status === 422 ? err.message : "Your CV was saved, but we couldn't read its details."
-    // Don't keep scoring on the old CV
+    // stop using the old CV in scores
     await saveCvEmbedding(req.user.id, null).catch((err) => console.error('Clearing CV embedding failed:', err.message))
   }
   rescoreSeeker(req.user.id).catch((err) => console.error('Scoring failed:', err.message))
   res.status(201).json({ resume: await loadResume(req.user.id), parsed, source, ...(warning && { warning }) })
 }
 
-// The seeker's current CV with what was read from it
 async function current(req, res, next) {
   try {
     const resume = await loadResume(req.user.id)
@@ -79,7 +78,7 @@ async function current(req, res, next) {
   }
 }
 
-// The seeker's own current CV file, sent with the name it was uploaded with (not the random saved name)
+// download own CV with the original file name
 async function download(req, res, next) {
   try {
     const { rows } = await db.query(
@@ -89,7 +88,7 @@ async function download(req, res, next) {
     const resume = rows[0]
     if (!resume) return res.status(404).json({ error: 'You have not uploaded a CV yet' })
 
-    // file_url is "/uploads/cv/<file>": only the base name is used, so the path can't leave the CV folder
+    // use basename only so nobody can get out of the cv folder
     const filePath = path.join(UPLOADS_DIR, 'cv', path.basename(resume.file_url))
     res.download(filePath, resume.file_name, (err) => {
       if (!err) return

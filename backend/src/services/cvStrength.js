@@ -1,7 +1,7 @@
 const { hasWord } = require('./cvParser')
 
-// CV strength: fixed rules, so the same text always gets the same score.
-// Each section is marked out of these points (they add up to 100)
+// CV strength score, rule based so the same text always gets the same score.
+// max points per section (total 100)
 const SECTION_MAX = { summary: 15, projects: 40, skills: 20, education: 15, layout: 10 }
 
 const HEADINGS = {
@@ -20,11 +20,11 @@ const HEADINGS = {
 const headingText = (line) => line.trim().replace(/:$/, '').trim().toLowerCase()
 const headingType = (line) =>
   Object.keys(HEADINGS).find((type) => HEADINGS[type].includes(headingText(line))) || null
-// A heading the rules don't know, such as TIMELINE: a short line in capitals
+// unknown heading like TIMELINE: short line in caps
 const looksLikeHeading = (line) => /^[A-Z][A-Z &/]{5,29}:?$/.test(line.trim()) && line.trim().split(/\s+/).length <= 3
 const isHeading = (line) => headingType(line) !== null || looksLikeHeading(line)
 
-// Short forms that mean the same skill
+// abbreviations
 const SAME_SKILL = {
   javascript: ['js', 'es6'],
   typescript: ['ts'],
@@ -37,7 +37,7 @@ const SAME_SKILL = {
 }
 const SHORT_FORMS = new Set(Object.values(SAME_SKILL).flat())
 
-// Up to two words may sit in between: "seeking a full-time opportunity", "looking for an entry-level role", "I need a job"
+// allows up to 2 words in between ("seeking a full-time opportunity", "I need a job")
 const VAGUE_SUMMARY = /(looking for|seeking|need|want)\s+(a |an )?([\w-]+\s+){0,2}(job|position|opportunit|role|career|employment)\w*|(looking for|seeking)\s+(a |an )?([\w-]+\s+){0,2}work\b|hard.?working|highly motivated|team player|fast learner/i
 const FIELD_WORDS = /\b(computer science|information (systems|technology)|computer engineering|software|business|accounting|finance|marketing|engineering|graduate|student)\b/i
 const ACTION_VERB = /^(built|developed|designed|implemented|created|wrote|led|managed|improved|fixed|used|tested|deployed|analy[sz]ed|automated|maintained|delivered|organi[sz]ed|prepared|supported|launched|reduced|increased|integrated|configured|researched|resolved|inspected|installed|repaired|troubleshot|monitored|documented|coordinated|trained|presented|conducted|contributed|completed|executed|achieved|collaborated|optimi[sz]ed|enhanced|established|programmed|engineered|performed|handled|applied|produced|generated|streamlined|migrated|refactored|modeled|evaluated|utili[sz]ed|participated)\b/i
@@ -49,8 +49,8 @@ const YEAR = /\b(19|20)\d{2}\b/
 const COURSES = /\b(courses|coursework|modules)\b/i
 const DATE = /\b(19|20)\d{2}([-/]\d{1,2})?\b|\b\d{1,2}[-/](19|20)\d{2}\b/g
 
-// What a line is about when its heading doesn't say, so a TIMELINE section still counts as experience and education.
-// The top of the CV is only read for education: a job title there is what they want, not what they have done
+// guess what a line is about when the heading doesn't say (so TIMELINE still counts as experience/education).
+// top of the CV only counts for education, a job title there is what they want not what they did
 function lineType(line, underUnknownHeading) {
   if (line.includes('@') || /^i\b/i.test(line)) return null
   if (EDUCATION_LINE.test(line)) return 'education'
@@ -75,7 +75,7 @@ function splitSections(text) {
     } else if (current) {
       sections[current].push(line)
     } else if (i > 0) {
-      // A bullet belongs with the line above it
+      // bullet goes with the line above
       const underUnknownHeading = order.length > 0
       lastGuess = BULLET.test(line) ? lastGuess : lineType(line, underUnknownHeading)
       if (lastGuess) sections[lastGuess].push(line)
@@ -100,14 +100,14 @@ function scoreSummary(lines, knownSkills) {
 
 const isExperienceHeading = (h) => h.type === 'projects' && /experience|employment|work|intern/.test(h.text)
 
-// Bullet points if it has them; otherwise the longer lines that aren't job titles with dates
+// bullets if there are any, otherwise long lines that aren't title + date
 function projectEntries(lines) {
   const bullets = lines.filter((l) => BULLET.test(l))
   return bullets.length ? bullets : lines.filter((l) => l.split(/\s+/).length >= 6 && !YEAR.test(l))
 }
 const startsWithVerb = (line) => ACTION_VERB.test(line.replace(BULLET, ''))
 
-// Numbers that show a result (20+ shops), not dates (2025, 2025-06)
+// numbers that are results (20+ shops), not dates (2025, 2025-06)
 const countResults = (text) => (text.replace(DATE, ' ').match(/\d+(?:[.,]\d+)?/g) || []).length
 
 function scoreProjects(lines, knownSkills, hasExperience) {
@@ -119,7 +119,7 @@ function scoreProjects(lines, knownSkills, hasExperience) {
   const withVerb = entries.filter(startsWithVerb).length
   const verbShare = entries.length ? withVerb / entries.length : 0
 
-  // Numbers that show results only the job seeker can add, so rewording alone can't fill the whole section
+  // only the seeker can add these numbers, rewording can't get full marks here
   const results = countResults(text)
 
   return {
@@ -143,12 +143,12 @@ const skillItems = (lines) =>
 function isBadlyWritten(item, knownSkills) {
   const lower = item.toLowerCase()
   if (SHORT_FORMS.has(lower)) return true
-  // Lower case only ("react"): "Customer service" is a fine way to write "Customer Service"
+  // only all lowercase ("react"), "Customer service" is fine
   return item === lower && knownSkills.some((s) => s.toLowerCase() === lower && s !== item)
 }
 
-// Words that say nothing about what someone can do. Anything else counts as a real skill,
-// even if it isn't in our skills table ("Figma", "Financial Analysis")
+// filler words that don't count as skills. anything else counts,
+// even if it's not in our skills table ("Figma", "Financial Analysis")
 const GENERIC_SKILLS = new Set([
   'programming', 'coding', 'computers', 'computer', 'computer skills', 'computing', 'technology', 'technologies',
   'it', 'it skills', 'software', 'internet', 'technical skills', 'skills', 'hard working', 'hardworking',
@@ -163,7 +163,7 @@ function scoreSkills(lines, knownSkills) {
   const fullNames = !items.some((item) => isBadlyWritten(item, knownSkills))
   const real = items.filter((item) => !isGenericSkill(item)).length
   return {
-    // 5 for having the section, up to 8 for real skills (2 each), 7 for full names
+    // 5 for the section, up to 8 for real skills (2 each), 7 for full names
     score: 5 + Math.min(8, real * 2) + (fullNames ? 7 : 0),
     met: fullNames && real >= REAL_SKILLS_FOR_FULL_POINTS
   }
@@ -193,7 +193,7 @@ function scoreLayout(order, sections, onePage) {
   )
 }
 
-// Returns { total, scores, comparison }. The two comparison items that need the original file are added by the caller
+// returns { total, scores, comparison }. the caller adds the 2 comparison items that need the file
 function scoreCv(text, { knownSkills, onePage }) {
   const { sections, order, hasExperience } = splitSections(text)
   const summary = scoreSummary(sections.summary, knownSkills)
@@ -221,7 +221,7 @@ function scoreCv(text, { knownSkills, onePage }) {
   }
 }
 
-// The text under each summary heading, one string per heading
+// text under each summary heading
 function summaryParts(text) {
   const parts = []
   let current = null
@@ -237,8 +237,8 @@ function summaryParts(text) {
   return parts.map((lines) => lines.join(' ')).filter(Boolean)
 }
 
-// The problems in this CV that rewording can fix. Gemini is told to fix each one, so the feedback
-// doesn't depend on what it happens to notice. Missing facts (courses, results) aren't listed: they can't be reworded in
+// problems that rewording can fix. we give these to gemini so it doesn't
+// just pick random things. missing info (courses, results) isn't here since rewording can't add it
 function findIssues(text, { knownSkills }) {
   const { sections, order } = splitSections(text)
   const issues = []
@@ -246,20 +246,20 @@ function findIssues(text, { knownSkills }) {
 
   const summary = sections.summary.join(' ')
   const toolsUsed = knownSkills.filter((s) => hasWord(sections.projects.join(' '), s))
-  // The summary may name any tool the CV already lists, in projects or in skills
+  // summary can mention any tool already in the CV
   const summaryTools = knownSkills.filter((s) => hasWord(`${sections.projects.join(' ')} ${sections.skills.join(' ')}`, s))
   if (!summary) {
     add('summary', "The CV has no summary section. Write one from its facts. If a line already says what they do or want, use that line as before; otherwise leave before empty.")
   } else {
-    // A CV can have its summary under two headings (ABOUT ME and OBJECTIVE). Each part is quoted on its own,
-    // because before has to be copied from one place in the CV
+    // some CVs have 2 summary headings (ABOUT ME + OBJECTIVE), each one handled separately
+    // because "before" has to come from one place
     const parts = summaryParts(text)
     const noTools = summaryTools.length && !knownSkills.some((s) => hasWord(summary, s))
     parts.forEach((part, i) => {
-      // One issue per part with every problem, so each part gets one rewrite that fixes them all
+      // one issue per part with all its problems so it gets one rewrite
       const problems = []
       const vague = part.match(VAGUE_SUMMARY)
-      // Named exactly, or the AI keeps the phrase and only adds to it
+      // exact phrase, otherwise the AI keeps it and just adds stuff
       if (vague) problems.push(`it is vague: remove "${vague[0]}" and say what they studied and can do instead`)
       else if (parts.length === 1 && part.split(/\s+/).length < 10) problems.push('it is too short to say anything specific')
       if (i === 0 && noTools) problems.push(`it names no tools, though the CV mentions ${summaryTools.join(', ')}`)
@@ -292,13 +292,13 @@ function findIssues(text, { knownSkills }) {
   return issues
 }
 
-// What only the job seeker can add, because rewording can't invent it. The points come from the same rules as the score
+// things only the seeker can add (rewording can't make them up). same rules as the score
 function findMissing(text, { knownSkills, onePage, hasLink }) {
   const { sections, order, hasExperience } = splitSections(text)
   const missing = []
   const add = (section, advice, points) => missing.push({ section, advice, points })
 
-  // What the rewrites couldn't fix in the summary, so no summary points go missing without a reason
+  // summary problems the rewrites didn't fix, so lost points always have a reason
   if (!sections.summary.length) {
     add('summary', 'Add a short summary at the top: what you studied and the tools you really use.', SECTION_MAX.summary)
   } else {
@@ -368,7 +368,7 @@ function findMissing(text, { knownSkills, onePage, hasLink }) {
   return missing.sort((a, b) => b.points - a.points)
 }
 
-// "JS" in the skills list counts as listing JavaScript
+// "JS" in skills counts as JavaScript
 function isListedShort(skill, skillsText) {
   return (SAME_SKILL[skill.toLowerCase()] || []).some((short) => hasWord(skillsText, short))
 }

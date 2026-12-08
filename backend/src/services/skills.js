@@ -1,8 +1,8 @@
 const db = require('../config/db')
 
-// Every page reads and saves skill names through this file, so "react " and "React" are always treated as the same skill
+// all skill names go through here so "react " and "React" are the same skill
 
-// Trims each name and drops repeats, ignoring case
+// trim and remove duplicates (case insensitive)
 const cleanNames = (names) => {
   const seen = new Map()
   for (const n of names) {
@@ -15,7 +15,7 @@ const cleanNames = (names) => {
   return [...seen.values()]
 }
 
-// Skill names for the dropdowns, most used first
+// skill names for dropdowns, most used first
 async function listSkills(limit = 200) {
   const { rows } = await db.query(
     `SELECT s.name
@@ -29,8 +29,8 @@ async function listSkills(limit = 200) {
   return rows.map((r) => r.name)
 }
 
-// Returns the ids of these skills, adding any that aren't saved yet.
-// Existing skills keep their spelling: ['react', 'SQL'] gives the ids of React and SQL
+// returns skill ids, adds the new ones.
+// keeps the saved spelling: ['react', 'SQL'] gives the ids for React and SQL
 async function skillIds(client, names) {
   const list = cleanNames(names)
   if (list.length === 0) return []

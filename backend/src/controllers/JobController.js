@@ -5,7 +5,7 @@ const { skillIds } = require('../services/skills')
 const { inTransaction } = require('../config/transaction')
 const { storedPath } = require('../middleware/upload')
 
-// Runs in the background: the job is still scored without the CV component if embedding fails
+// runs in the background, if the embedding fails the job is scored without the CV part
 const scoreOpenJob = (jobId) =>
   saveJobEmbedding(jobId)
     .catch((err) => console.error('Job embedding failed:', err.message))
@@ -13,10 +13,10 @@ const scoreOpenJob = (jobId) =>
     .then(() => notifyNewMatches(jobId))
     .catch((err) => console.error('Scoring failed:', err.message))
 
-// GET /api/jobs → view all jobs (jobseeker)
+// GET /api/jobs - all jobs (seeker)
 const getJobs = async (req, res, next) => {
   try {
-    // missing skills come from the seeker's current skills
+    // missing skills based on the seeker's skills
     const { rows } = await db.query(
       `SELECT j.*, c.name AS company_name, c.logo_url AS company_logo,
               ms.score AS match_score,
@@ -51,7 +51,7 @@ const getJobs = async (req, res, next) => {
   }
 }
 
-// GET /api/jobs/mine → view only their jobs (company)
+// GET /api/jobs/mine - company's own jobs
 // same counts as jobStats
 const getCompanyJobs = async (req, res, next) => {
   try {
@@ -100,7 +100,7 @@ const parseJobId = (req) => {
   return jobId
 }
 
-// GET /api/jobs/:id → view one job (jobseeker)
+// GET /api/jobs/:id - one job (seeker)
 const getOneJob = async (req, res, next) => {
   try {
     const jobId = parseJobId(req)
@@ -127,7 +127,7 @@ const getOneJob = async (req, res, next) => {
   }
 }
 
-// GET /api/jobs/mine/:id → view one job (company)
+// GET /api/jobs/mine/:id - one job (company)
 const getCompanyOneJob = async (req, res, next) => {
   try {
     const jobId = parseJobId(req)
@@ -153,10 +153,7 @@ const getCompanyOneJob = async (req, res, next) => {
   }
 }
 
-// Numbers for the stat boxes on the company "View job" page
-// applicants = everyone who applied, qualified = has every must-have (match_scores.is_qualified),
-
-// GET /api/admin/jobs/:id → view any posted job, open or closed (admin)
+// GET /api/admin/jobs/:id - any posted job, open or closed (admin)
 const getAdminOneJob = async (req, res, next) => {
   try {
     const jobId = parseJobId(req)
@@ -182,7 +179,7 @@ const getAdminOneJob = async (req, res, next) => {
   }
 }
 
-// newCount = still 'applied' (not reviewed yet)
+// newCount = still 'applied' (not reviewed)
 const jobStats = async (jobId) => {
   const { rows } = await db.query(
     `SELECT COUNT(*)::int AS applicants,
@@ -212,7 +209,7 @@ const seekerJobInfo = async (seekerId, jobId) => {
   return rows[0] || null
 }
 
-// Checks the "Post a job" body (used by createJob and editJob)
+// validate the post job form (createJob + editJob)
 const readJobBody = (body) => {
   const errors = {}
 
@@ -235,7 +232,6 @@ const readJobBody = (body) => {
   const status = body.status === 'draft' ? 'draft' : 'open'
   const isDraft = status === 'draft'
 
-  // errors
   if (!title) errors.title = 'Title is required'
   else if (title.length > 150) errors.title = 'Title is too long'
   if (!isDraft) {
@@ -302,7 +298,7 @@ const readJobBody = (body) => {
   return { job, skills, errors }
 }
 
-// Returns the plan's max_active_jobs if the company already reached it, otherwise null
+// returns max_active_jobs if they hit the limit, else null
 const planLimitReached = async (client, companyId) => {
   const { rows } = await client.query(
     `SELECT p.max_active_jobs,
@@ -324,7 +320,7 @@ const planLimitReached = async (client, companyId) => {
   return null
 }
 
-// Only companies the admin approved can publish (pending / rejected ones can still save drafts)
+// only approved companies can publish, others can only save drafts
 const NOT_APPROVED = {
   pending: 'Your company is being reviewed by the Fursa team. You can save this job as a draft and publish it once your company is approved.',
   rejected: "Your company was not approved, so you can't publish jobs. You can still save this job as a draft."
@@ -339,7 +335,6 @@ const planLimitError = (max) => ({
   error: `Your plan allows ${max} active job(s). Upgrade your plan or save it as a draft.`
 })
 
-// Reads the company's plan features
 const loadPlanFeatures = async (companyUserId) => {
   const { rows } = await db.query(
     `SELECT p.has_ai_ranking, p.has_match_reasons, p.has_bulk_actions, p.has_hiring_summary
@@ -352,7 +347,7 @@ const loadPlanFeatures = async (companyUserId) => {
   return rows[0] || {}
 }
 
-// Same names the Plans page uses, so the frontend knows what's locked
+// same names as the plans page so the frontend knows what's locked
 const featuresOut = (f) => ({
   ai_ranking: Boolean(f.has_ai_ranking),
   match_reasons: Boolean(f.has_match_reasons),
@@ -360,7 +355,7 @@ const featuresOut = (f) => ({
   hiring_summary: Boolean(f.has_hiring_summary)
 })
 
-// Saves the job's skills. New skill names are added to the skills list
+// save job skills (new names get added to skills)
 const saveJobSkills = async (client, jobId, skills) => {
   const allIds = await skillIds(client, skills.map((s) => s.name))
   const requiredIds = await skillIds(client, skills.filter((s) => s.is_required).map((s) => s.name))
@@ -379,7 +374,7 @@ const loadJob = async (jobId) => {
   return job
 }
 
-// POST /api/jobs/ → add job (company)
+// POST /api/jobs - add job (company)
 const createJob = async (req, res, next) => {
   const { job, skills, errors } = readJobBody(req.body || {})
   if (Object.keys(errors).length) {
@@ -461,7 +456,7 @@ const createJob = async (req, res, next) => {
   }
 }
 
-// PUT /api/jobs/mine/:id → edit job (company)
+// PUT /api/jobs/mine/:id - edit job (company)
 const editJob = async (req, res, next) => {
   const jobId = parseJobId(req)
   if (!jobId) {
@@ -557,7 +552,7 @@ const editJob = async (req, res, next) => {
   }
 }
 
-// PATCH /api/jobs/mine/:id/close → close job (company)
+// PATCH /api/jobs/mine/:id/close - close job (company)
 const closeJob = async (req, res, next) => {
   try {
     const jobId = parseJobId(req)
@@ -584,7 +579,6 @@ const closeJob = async (req, res, next) => {
       return res.status(409).json({ error: 'This job is already closed.' })
     }
 
-    // Close the job and add a "Job closed" notification for the company
     await db.query(
       `WITH closed AS (
          UPDATE jobs SET status = 'closed' WHERE id = $1
@@ -608,7 +602,6 @@ const closeJob = async (req, res, next) => {
   }
 }
 
-// Applicant status (company)
 const NEXT_STATUS = {
   applied: ['shortlisted', 'rejected'],
   shortlisted: ['interview', 'rejected'],
@@ -617,7 +610,7 @@ const NEXT_STATUS = {
   accepted: []
 }
 
-// The notification the seeker gets for each new status
+// notification text the seeker gets for each status
 const STATUS_NOTICE = {
   shortlisted: (a) => [
     'shortlisted',
@@ -680,12 +673,12 @@ const moveApplication = async (
     err.status = 409
     throw err
   }
-  // the reason is kept only while rejected (Undo clears it)
+  // only keep the reason while rejected (undo removes it)
   await client.query(
     'UPDATE applications SET status = $2, rejection_reason = $3 WHERE id = $1',
     [app.id, to, to === 'rejected' ? reason : null]
   )
-  // rejected after an interview → the interview is over
+  // rejected after interview = interview is done
   if (to === 'rejected' && app.status === 'interview') {
     await client.query(
       `UPDATE interviews SET status = 'done'
@@ -709,7 +702,7 @@ const readReason = (body) => {
   return { reason }
 }
 
-// GET /api/jobs/mine/:id/applicants/:appId → one applicant's page (company)
+// GET /api/jobs/mine/:id/applicants/:appId - applicant page (company)
 const getOneApplicant = async (req, res, next) => {
   try {
     const jobId = parseJobId(req)
@@ -725,14 +718,14 @@ const getOneApplicant = async (req, res, next) => {
               r.file_name AS cv_file_name, r.file_url AS cv_url, r.parsed_text AS cv_text,
               j.title AS job_title, j.status AS job_status, j.field, j.major_must_have, j.min_years, j.max_years, j.language,
               m.score, COALESCE(m.is_qualified, true) AS is_qualified,
-              -- Rank #: 1 + how many applicants of this job scored higher
+              -- rank = 1 + number of applicants with a higher score
               CASE WHEN m.score IS NULL THEN NULL ELSE
                 (SELECT COUNT(*) + 1 FROM applications a2
                    JOIN match_scores m2 ON m2.job_id = a2.job_id AND m2.seeker_id = a2.seeker_id
                   WHERE a2.job_id = a.job_id AND m2.score > m.score)::int
               END AS rank,
               (SELECT COUNT(*) FROM applications WHERE job_id = a.job_id)::int AS total_applicants,
-              -- "Why this score": every job skill, must-have or not, in the CV or not
+              -- all job skills for "why this score" (must-have or not, in CV or not)
               COALESCE((SELECT json_agg(json_build_object(
                           'name', s.name, 'required', js.is_required, 'has', ss.skill_id IS NOT NULL)
                           ORDER BY js.is_required DESC, s.name)
@@ -753,10 +746,9 @@ const getOneApplicant = async (req, res, next) => {
     if (rows.length === 0)
       return res.status(404).json({ error: 'Applicant not found' })
 
-    // these don't depend on each other so run them at the same time
     const [{ rows: interviews }, { rows: history }, { rows: nav }] =
       await Promise.all([
-        // latest interview, null if there isn't one yet
+        // latest interview or null
         db.query(
           `SELECT id, scheduled_at, type, location_or_link, note_to_applicant, employer_notes, status
            FROM interviews WHERE application_id = $1 ORDER BY id DESC LIMIT 1`,
@@ -767,7 +759,7 @@ const getOneApplicant = async (req, res, next) => {
            FROM application_history WHERE application_id = $1 ORDER BY changed_at, id`,
           [appId]
         ),
-        // previous / next applicant, same order as the applicants list
+        // prev / next applicant, same order as the list
         db.query(
           `SELECT position, prev_id, next_id FROM (
            SELECT a.id,
@@ -784,13 +776,13 @@ const getOneApplicant = async (req, res, next) => {
         )
       ])
 
-    // cv text for the highlighted view, null if the file couldn't be read
+    // cv text for highlighting, null if we couldn't read the file
     const applicant = {
       ...rows[0],
       cv_text: rows[0].cv_text ? cleanCvText(rows[0].cv_text) : null
     }
 
-// Free plan: no score, rank or match reasons
+// free plan doesn't get score, rank or reasons
     if (!features.ai_ranking) {
       applicant.score = null
       applicant.rank = null
@@ -809,16 +801,16 @@ const getOneApplicant = async (req, res, next) => {
   }
 }
 
-// GET /api/jobs/mine/:id/applicants/:appId/cv → the CV this applicant sent (company)
-// Only for an application to one of this company's own jobs. It keeps working after the job
-// closes or the applicant is rejected, like the applicant page itself.
+// GET /api/jobs/mine/:id/applicants/:appId/cv - the CV the applicant sent (company)
+// only for the company's own jobs. still works after the job is closed
+// or the applicant got rejected (same as the applicant page)
 const downloadApplicantCv = async (req, res, next) => {
   try {
     const jobId = parseJobId(req)
     const appId = parseAppId(req)
     if (!jobId || !appId) return res.status(400).json({ error: 'Invalid id' })
 
-    // a.resume_id = the CV actually sent with this application (not the seeker's newest one)
+    // resume_id is the CV they applied with, not their latest
     const { rows } = await db.query(
       `SELECT r.file_name, r.file_url
          FROM applications a
@@ -844,10 +836,10 @@ const downloadApplicantCv = async (req, res, next) => {
   }
 }
 
-// PATCH /api/jobs/mine/:id/applicants/:appId  { status, reason? } (company)
-// shortlisted (also Undo from rejected)
-// rejected (reason required)
-// accepted (after interview)
+// PATCH /api/jobs/mine/:id/applicants/:appId { status, reason? } (company)
+// - shortlisted (or undo a rejection)
+// - rejected (needs a reason)
+// - accepted (after the interview)
 const updateOneApplicant = async (req, res, next) => {
   try {
     const jobId = parseJobId(req)
@@ -879,8 +871,8 @@ const updateOneApplicant = async (req, res, next) => {
   }
 }
 
-// Interview time in Bahrain, e.g. "20 Oct, 10:00 AM" (used in the seeker's notification)
-// Some Node versions put a narrow no-break space before AM/PM; make it a normal one.
+// interview time in Bahrain time e.g. "20 Oct, 10:00 AM" for the notification
+// some node versions use a weird narrow space before AM/PM so replace it
 const formatInterviewTime = (when) => {
   const day = when.toLocaleDateString('en-GB', { timeZone: 'Asia/Bahrain', day: 'numeric', month: 'short' })
   const time = when.toLocaleTimeString('en-US', { timeZone: 'Asia/Bahrain', hour: 'numeric', minute: '2-digit' })
@@ -888,8 +880,8 @@ const formatInterviewTime = (when) => {
 }
 
 // POST /api/jobs/mine/:id/applicants/:appId/interview { date, time, type, location, note? } (company)
-// shortlisted → schedules it and moves to "interview"
-// already "interview" → reschedules it
+// if shortlisted: schedule it and set status to interview
+// if already interview: reschedule
 const scheduleInterview = async (req, res, next) => {
   try {
     const jobId = parseJobId(req)
@@ -933,7 +925,7 @@ const scheduleInterview = async (req, res, next) => {
         return 'rescheduled'
       }
 
-      // notify: false → the notice below has the interview date, the generic one doesn't
+      // notify false because we send our own notice with the date below
       await moveApplication(client, app, 'interview', req.user.id, { notify: false })
       await notifySeeker(client, app, [
         'interview',
@@ -957,7 +949,7 @@ const scheduleInterview = async (req, res, next) => {
   }
 }
 
-// PATCH /api/jobs/mine/:id/applicants/:appId/interview/notes { notes } (company, never shown to the seeker)
+// PATCH /api/jobs/mine/:id/applicants/:appId/interview/notes { notes } (company only, seeker never sees these)
 const saveInterviewNotes = async (req, res, next) => {
   try {
     const jobId = parseJobId(req)
@@ -982,7 +974,7 @@ const saveInterviewNotes = async (req, res, next) => {
   }
 }
 
-// GET /api/jobs/mine/:id/applicants → applicants of one job, best match first (company)
+// GET /api/jobs/mine/:id/applicants - applicants sorted by match (company)
 const getApplicants = async (req, res, next) => {
   try {
     const jobId = parseJobId(req)
@@ -1013,7 +1005,7 @@ const getApplicants = async (req, res, next) => {
 }
 
 // PATCH /api/jobs/mine/:id/applicants { ids, status, reason?, notify? } (company)
-// Bulk shortlist / reject. Applicants that can't make that move (e.g. already accepted) are skipped.
+// bulk shortlist/reject, skips the ones that can't move (like already accepted)
 const updateApplicants = async (req, res, next) => {
   try {
     const jobId = parseJobId(req)
@@ -1027,7 +1019,7 @@ const updateApplicants = async (req, res, next) => {
     if (!['shortlisted', 'rejected'].includes(status))
       return res.status(400).json({ error: 'Invalid status' })
 
-    // Free plan has no bulk actions (Plans page)
+    // no bulk actions on free plan
     const features = featuresOut(await loadPlanFeatures(req.user.id))
     if (!features.bulk_actions) {
       return res.status(403).json({
@@ -1063,16 +1055,16 @@ const updateApplicants = async (req, res, next) => {
   }
 }
 
-// Hiring summary rules. Starting values, change them after testing with real data
-const SUMMARY_MIN_APPLICANTS = 5 // fewer applicants is too early to judge
-const SUMMARY_SHORTLIST_DAYS = 7 // first shortlist within a week is on track
-const SUMMARY_LOW_SHARE = 0.6 // over 60% low matches needs attention
+// hiring summary thresholds, might change them after testing with real data
+const SUMMARY_MIN_APPLICANTS = 5 // less than this = too early to say
+const SUMMARY_SHORTLIST_DAYS = 7 // shortlisting within a week is on track
+const SUMMARY_LOW_SHARE = 0.6 // more than 60% low matches = needs attention
 
-// whole days between two dates, null if one is missing
+// days between two dates (null if one is missing)
 const daysBetween = (from, to) =>
   from && to ? Math.max(0, Math.round((new Date(to) - new Date(from)) / 86400000)) : null
 
-// The status shown at the top of the summary
+// status at the top of the summary
 const pickVerdict = ({ funnel, quality, speed, daysOpen }) => {
   if (funnel.applied < SUMMARY_MIN_APPLICANTS) {
     return { status: 'just_started', message: 'Not enough applicants yet to judge. Check back in a few days.' }
@@ -1097,7 +1089,7 @@ const pickVerdict = ({ funnel, quality, speed, daysOpen }) => {
   return { status: 'needs_attention', message: 'Shortlisting is slow. Review your applicants.' }
 }
 
-// GET /api/jobs/mine/:id/summary  hiring summary for one job (company, Growth plan)
+// GET /api/jobs/mine/:id/summary - hiring summary (company, growth plan)
 const getJobSummary = async (req, res, next) => {
   try {
     const jobId = parseJobId(req)
@@ -1111,7 +1103,7 @@ const getJobSummary = async (req, res, next) => {
       })
     }
 
-    // the job must belong to this company
+    // check the job is theirs
     const { rows: jobs } = await db.query(
       `SELECT j.id, j.title, j.status, j.created_at
          FROM jobs j
@@ -1122,9 +1114,8 @@ const getJobSummary = async (req, res, next) => {
     if (jobs.length === 0) return res.status(404).json({ error: 'Job not found' })
     const job = jobs[0]
 
-    // these don't depend on each other so run them at the same time
     const [{ rows: f }, { rows: q }, { rows: t }, { rows: missing }] = await Promise.all([
-      // how many applicants reached each stage, even if they were rejected later
+      // how many reached each stage (even if rejected after)
       db.query(
         `SELECT COUNT(*)::int AS applied,
                 COUNT(*) FILTER (WHERE a.status IN ('shortlisted','interview','accepted')
@@ -1140,7 +1131,7 @@ const getJobSummary = async (req, res, next) => {
           WHERE a.job_id = $1`,
         [jobId]
       ),
-      // average match and how many strong, good and low matches
+      // avg match + strong/good/low counts
       db.query(
         `SELECT ROUND(AVG(m.score))::int AS average_score,
                 COUNT(*) FILTER (WHERE m.tier = 'strong')::int AS strong,
@@ -1151,7 +1142,7 @@ const getJobSummary = async (req, res, next) => {
           WHERE a.job_id = $1`,
         [jobId]
       ),
-      // when the first applicant reached each stage
+      // first time someone reached each stage
       db.query(
         `SELECT MIN(h.changed_at) FILTER (WHERE h.to_status = 'shortlisted') AS first_shortlist_at,
                 MIN(h.changed_at) FILTER (WHERE h.to_status = 'interview') AS first_interview_at,
@@ -1161,7 +1152,7 @@ const getJobSummary = async (req, res, next) => {
           WHERE a.job_id = $1`,
         [jobId]
       ),
-      // the must-have skill most applicants are missing
+      // most missing must-have skill
       db.query(
         `SELECT s.name, COUNT(*)::int AS count
            FROM applications a
@@ -1198,7 +1189,7 @@ const getJobSummary = async (req, res, next) => {
   }
 }
 
-// DELETE /api/jobs/mine/:id → delete job (company)
+// DELETE /api/jobs/mine/:id - delete job (company)
 const deleteJob = async (req, res, next) => {
   try {
     const jobId = parseJobId(req)
@@ -1230,7 +1221,7 @@ const deleteJob = async (req, res, next) => {
   }
 }
 
-// POST /api/jobs/:id/apply → apply with the current CV (jobseeker)
+// POST /api/jobs/:id/apply - apply with current CV (seeker)
 const applyToJob = async (req, res, next) => {
   let client
   try {
@@ -1280,7 +1271,7 @@ const applyToJob = async (req, res, next) => {
       [app[0].id, req.user.id]
     )
 
-    // one unread "new applicants" notice per job: add to it instead of one per person
+    // one unread "new applicants" notification per job, update it instead of adding more
     const { rows: open } = await client.query(
       `SELECT id, title FROM notifications
         WHERE user_id = $1 AND job_id = $2 AND type = 'new_applicants' AND NOT is_read

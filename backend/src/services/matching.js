@@ -58,14 +58,14 @@ async function rescoreSeeker(seekerId) {
 
 async function rescoreJob(jobId) {
   const { rows: open } = await db.query(`SELECT 1 FROM jobs WHERE id = $1 AND status = 'open'`, [jobId])
-  if (open.length === 0) return // drafts and closed jobs aren't scored
+  if (open.length === 0) return // don't score drafts / closed jobs
   const { rows } = await db.query('SELECT user_id FROM seeker_profiles')
   for (const seeker of rows) await scorePair(seeker.user_id, jobId)
 }
 
-// Tells seekers about a job they are a strong match for (80% or more)
-// Skips anyone who already applied or was already told about this job,
-// so editing a job doesn't send the same notification again
+// notify seekers that strongly match a job (80%+)
+// skip people who already applied or got notified,
+// so editing the job doesn't spam them again
 async function notifyNewMatches(jobId) {
   await db.query(
     `INSERT INTO notifications (user_id, job_id, type, title, message)

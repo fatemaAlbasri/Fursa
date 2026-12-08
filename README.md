@@ -4,7 +4,7 @@
 
 # Fursa | فرصة
 
-**Every Career, Every Opportunity — Starts with Fursa**
+**Every Career, Every Opportunity, Starts with Fursa**
 
 Bridging graduates and employers in Bahrain.<br/>
 AI-ranked shortlists for companies, instant CV feedback for job seekers.
@@ -111,6 +111,12 @@ npm install
 npm run dev      # http://localhost:5000
 ```
 
+Optional: add the demo data (more jobs, applicants, interviews and logos). Run it once, from the `backend` folder:
+
+```bash
+node src/scripts/demo-data.js
+```
+
 ### 4. Frontend
 
 ```bash
@@ -120,6 +126,8 @@ npm run dev      # http://localhost:5173
 ```
 
 ### 🔑 Test accounts
+
+> All people, companies, CVs and payments in the test and demo data are made up, for testing only.
 
 Every account's password is **`Fursa@123`**.
 
@@ -159,11 +167,12 @@ Fursa/
 | -------- | ----------------------------------------- | ----------------------------------------- |
 | backend  | `npm run dev`                             | Start the API with auto-reload            |
 | backend  | `npm test`                                | Run the Jest tests                        |
+| backend  | `node src/scripts/demo-data.js`           | Add the demo jobs, applicants and logos (once, after seed.sql) |
 | backend  | `node src/scripts/backfill-embeddings.js` | Make embeddings for existing CVs and jobs |
 | backend  | `node src/scripts/demo-files.js`          | Write the demo logos and CV files locally |
 | frontend | `npm run build`                           | Build for production                      |
 
-📖 Full API docs are in [backend/README.md](backend/README.md).
+📖 API docs for auth, CV parsing and the CV optimizer are in [backend/README.md](backend/README.md).
 
 ---
 
@@ -174,6 +183,13 @@ Fursa/
 | Fatema Albasri  | [@fatemaAlbasri](https://github.com/fatemaAlbasri) |
 | Nawraa Ahmed    | [@NawraaAhmed](https://github.com/NawraaAhmed)     |
 | Zainab Mohammed | [@cloudy64](https://github.com/cloudy64)           |
+
+---
+
+## 📬 Contact
+
+- **Website:** [fursabh.com](https://fursabh.com)
+- **Email:** [info@fursabh.com](mailto:info@fursabh.com)
 
 ---
 

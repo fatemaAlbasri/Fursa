@@ -9,20 +9,30 @@ npm install
 npm run dev
 ```
 
-Check it works: open http://localhost:5000/ — you should see `Your app is connected ...`.
+Check it works: open http://localhost:5000/ and you should see `Your app is connected ...`.
 
 ## Structure
 
 ```
+database/
+  schema.sql       # all tables (drops them first)
+  seed.sql         # test data
 src/
   server.js        # loads .env, tests the DB, starts the server
   app.js           # Express app, middleware, routes
-  config/db.js     # PostgreSQL pool (use db.query everywhere)
+  config/          # db pool, cors, mailer, transactions
   routes/          # one file per resource (auth, jobs, ...)
+  controllers/     # request handlers for each route file
+  services/        # matching, scoring, CV AI, PDFs, plans, scheduled jobs
   middleware/
     auth.js        # signToken, requireAuth, requireRole
     upload.js      # CV / logo uploads (saved in backend/uploads/)
+    rateLimit.js   # per-IP request limit (signup check, CV parsing, CV review)
+  utils/           # CSV export and form field helpers
+  scripts/         # demo data and embeddings backfill
 ```
+
+Tests (`*.test.js`) sit next to the file they test. Run them with `npm test`.
 
 ## Auth API
 
@@ -85,7 +95,6 @@ so if port 5173 is busy it stops with an error instead of moving to a port the b
 Each user has a `token_version` and every token carries it (`tv`). Logout, password change and password reset add 1,
 so all of that user's older tokens get `401` on the next request; other users are not affected.
 Tokens made before this existed have no `tv` and count as version 0.
-On an existing database, run `database/add_token_version.sql` once **before** deploying this code.
 
 Protect a route:
 
@@ -187,6 +196,3 @@ name that isn't in the CV, or if its `beforeText` isn't in the CV. Spelling out 
 **Errors:** no `GEMINI_API_KEY` returns `503`. If Gemini fails after retrying (`GEMINI_FALLBACK_MODEL` is the last try,
 default `gemini-flash-lite-latest`) it returns `502` and nothing is saved, so the seeker can try again.
 PDF downloads return `422` for CVs with Arabic text, because the built-in PDF fonts only have Western letters.
-
-## Notes
-

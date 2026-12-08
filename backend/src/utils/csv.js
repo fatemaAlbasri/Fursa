@@ -1,12 +1,12 @@
-// Small CSV writer for the admin exports (no library needed)
+// simple csv helper for admin exports
 // columns = [{ label, value: (row) => any }]
 
-// "2026-11-27" in the server's time zone (pg gives DATE columns as local midnight,
-// so toISOString() would move them a day back in Bahrain)
+// date as "2026-11-27" in local time (pg gives DATE as local midnight,
+// toISOString() would show the day before in Bahrain)
 const day = (d) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
-// A cell starting with = + - @ would run as a formula in Excel, so it gets a leading '
+// cells starting with = + - @ get a ' so excel doesn't treat them as formulas
 const safe = (value) => {
   if (value == null) return ''
   const text = value instanceof Date ? day(value) : String(value)
@@ -20,11 +20,11 @@ function toCsv(columns, rows) {
     columns.map((c) => quote(c.label)).join(','),
     ...rows.map((row) => columns.map((c) => quote(safe(c.value(row)))).join(','))
   ]
-  // BOM so Excel opens Arabic names correctly; CRLF line ends like Excel writes them
+  // BOM so arabic shows right in excel, CRLF like excel uses
   return '﻿' + lines.join('\r\n') + '\r\n'
 }
 
-// Sends the CSV as a download: "fursa-jobs-2026-11-27.csv"
+// send as a download e.g. "fursa-jobs-2026-11-27.csv"
 function sendCsv(res, name, csv) {
   const date = day(new Date())
   res.set('Content-Type', 'text/csv; charset=utf-8')

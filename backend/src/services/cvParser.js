@@ -6,10 +6,10 @@ const db = require('../config/db')
 const { extractWithAi, embedText, aiEnabled } = require('./cvAi')
 const { listSkills } = require('./skills')
 
-// Skill names to look for in a CV (the whole skills list, not just the top 200)
+// skills to search for in the CV (all of them, not only top 200)
 const knownSkillNames = () => listSkills(1000)
 
-// Same options as the dropdowns on the sign up page, so the form can be pre-filled
+// same options as the signup dropdowns so we can prefill the form
 const MAJORS = ['Computer Science', 'Information Systems', 'Computer Engineering', 'Business', 'Accounting']
 const STATUSES = ['Graduated', 'Final year student', 'Student']
 
@@ -19,7 +19,6 @@ const SPOKEN_LANGUAGES = [
 ]
 
 
-// File → plain text
 async function extractText(filePath) {
   const ext = path.extname(filePath).toLowerCase()
   let text = ''
@@ -33,7 +32,7 @@ async function extractText(filePath) {
   } else if (ext === '.doc' || ext === '.docx') {
     text = (await new WordExtractor().extract(filePath)).getBody()
   }
-  // Tidy spacing but keep line breaks (the rules below use them)
+  // clean up spaces but keep line breaks (needed below)
   return text
     .replace(/\r/g, '')
     .replace(/[ \t]+/g, ' ')
@@ -42,7 +41,7 @@ async function extractText(filePath) {
 }
 
 
-// Rule-based parser (used when there is no API key or the AI call fails)
+// rules parser, used when there's no API key or the AI fails
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const hasWord = (text, word) =>
   new RegExp(`(^|[^A-Za-z0-9])${escapeRegex(word)}(?=$|[^A-Za-z0-9#+])`, 'i').test(text)
@@ -56,7 +55,7 @@ function findName(lines) {
   return { firstName: words[0], lastName: words.slice(1).join(' ') }
 }
 
-// Bahrain mobile/landline: 8 digits, optionally after +973 / 00973
+// bahrain phone: 8 digits, maybe with +973 / 00973
 function findPhone(text) {
   const match = text.match(/(?:\+|00)?973[\s-]*((?:\d[\s-]*){8})|(?<!\d)([3613]\d{3}[\s-]?\d{4})(?!\d)/)
   if (!match) return null
@@ -109,7 +108,7 @@ function parseWithRules(text, knownSkills) {
   }
 }
 
-// Parse a CV file: AI first, rules as fallback
+// parse CV: try AI first then rules
 function normalize(info, knownSkills) {
   const str = (v) => (typeof v === 'string' && v.trim() ? v.trim() : null)
   const list = (v) => [...new Set((Array.isArray(v) ? v : []).map(str).filter(Boolean))]
@@ -136,7 +135,7 @@ function normalize(info, knownSkills) {
   }
 }
 
-// Returns { text, info, source } where source is 'ai' or 'rules'.
+// returns { text, info, source }, source = 'ai' or 'rules'
 async function parseCv(filePath) {
   let text
   try {
@@ -172,7 +171,7 @@ async function parseCv(filePath) {
 }
 
 
-// Save the parsed CV on a resume row (and years of experience on the profile)
+// save parsed CV to the resume (and years of experience to the profile)
 const experienceText = (experience) =>
   experience
     .map((e) => {
@@ -181,7 +180,7 @@ const experienceText = (experience) =>
     })
     .join('\n') || null
 
-// If the embedding fails, the old CV's vector is cleared so the CV component is excluded
+// if embedding fails clear the old vector so the CV part isn't used
 async function saveCvEmbedding(seekerId, text) {
   let vector = null
   if (text && aiEnabled()) {
@@ -201,7 +200,7 @@ async function saveParsedCv(resumeId, seekerId, filePath) {
     `UPDATE resumes SET parsed_text = $1, parsed_experience = $2, parsed_languages = $3 WHERE id = $4`,
     [text, experienceText(info.experience), info.languages.join(', ') || null, resumeId]
   )
-  // The newest CV decides the years of experience used by matching
+  // latest CV sets the years of experience for matching
   if (info.yearsExperience !== null) {
     await db.query(
       `UPDATE seeker_profiles SET years_experience = $1 WHERE user_id = $2`,

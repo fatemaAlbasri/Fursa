@@ -1,8 +1,7 @@
-// CORS origin rules (config/cors.js), checked through the real cors middleware
 const cors = require('cors')
 const { allowedOrigins, corsOptions, DEFAULT_FRONTEND_URL } = require('./cors')
 
-// Runs the cors middleware on a fake request and returns the response headers and status
+// runs the cors middleware on a fake req and gives back headers + status
 function runCors(env, { origin, method = 'GET', requestHeaders } = {}) {
   return new Promise((resolve) => {
     const headers = {}
@@ -72,7 +71,7 @@ describe('cors middleware with corsOptions', () => {
 
   test('requests without Origin still go through', async () => {
     const r = await runCors(env, {})
-    expect(r.ended).toBe(false) // passed on to the routes
+    expect(r.ended).toBe(false) // went through to the routes
     expect(r.headers['access-control-allow-origin']).toBeUndefined()
   })
 

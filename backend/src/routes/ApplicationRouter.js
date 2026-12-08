@@ -5,13 +5,13 @@ const ApplicationController = require('../controllers/ApplicationController')
 const router = express.Router()
 const seeker = [requireAuth, requireRole('seeker')]
 
-// GET /api/applications  (seeker) → My applications: every application + counts per status
+// GET /api/applications (seeker) - all applications + counts
 router.get('/', seeker, ApplicationController.getMyApplications)
 
-// GET /api/applications/:id  (seeker) → one application: timeline, interview, feedback
+// GET /api/applications/:id (seeker) - timeline, interview, feedback
 router.get('/:id', seeker, ApplicationController.getMyApplication)
 
-// PATCH /api/applications/:id/interview  { action: 'confirm' | 'reschedule', message? }  (seeker)
+// PATCH /api/applications/:id/interview { action: 'confirm' | 'reschedule', message? } (seeker)
 router.patch('/:id/interview', seeker, ApplicationController.replyToInterview)
 
 module.exports = router

@@ -1,6 +1,6 @@
 const db = require('../config/db')
 
-// Paid plans whose month ended
+// paid plans that reached the end of the month
 const renewDuePlans = async () => {
   const { rowCount } = await db.query(
     `WITH due AS (
@@ -21,7 +21,7 @@ const renewDuePlans = async () => {
   if (rowCount > 0) console.log(`Renewed ${rowCount} plan(s) (simulated)`)
 }
 
-// 3 days before renewal: remind the company once
+// reminder 3 days before renewal (once)
 const remindRenewals = async () => {
   await db.query(
     `INSERT INTO notifications (user_id, type, title, message)

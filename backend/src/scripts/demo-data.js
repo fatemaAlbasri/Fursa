@@ -1,11 +1,11 @@
-// Demo data for the senior presentation.
-// Adds open jobs (so the Top 10 is full), applicants for Nakhla Tech, company logos,
-// and real PDF files for every CV that has no file on this computer.
-// Scores are made by the real scoring code (embeddings + rescoreJob / rescoreSeeker).
-// Run once:  node src/scripts/demo-data.js      (stops if the demo data is already there)
-// The data is already in the shared database: on another computer run demo-files.js instead,
-// it only writes the logo and CV files (backend/uploads/ is not in git).
-// Every new account's password is:  Fursa@123
+// demo data for the presentation
+// adds open jobs (to fill the top 10), applicants for Nakhla Tech, logos
+// and PDFs for CVs that don't have a file yet.
+// scores come from the actual scoring code (rescoreJob / rescoreSeeker)
+// run once: node src/scripts/demo-data.js (won't run twice)
+// the db is shared, so on another laptop just run demo-files.js
+// to get the logo and CV files (uploads/ isn't in git)
+// password for all new accounts: Fursa@123
 require('dotenv').config()
 const fs = require('fs')
 const path = require('path')
@@ -21,7 +21,7 @@ const PASSWORD = 'Fursa@123'
 const AHMED = 'ahmed.ali@example.com'
 const NAKHLA = 'hr@nakhlatech.bh'
 
-// ---------- CV text in the same shape as an uploaded CV ----------
+// CV text, same format as an uploaded one
 function cvText(p) {
   const lines = [
     `${p.first} ${p.last}`,
@@ -40,7 +40,7 @@ function cvText(p) {
   return lines.join('\n')
 }
 
-// ---------- New job seekers (the applicants) ----------
+// new seekers (applicants)
 const SEEKERS = [
   {
     first: 'Maryam', last: 'Abdulla', email: 'maryam.abdulla@example.com', phone: '33112201', city: 'Manama',
@@ -147,7 +147,7 @@ const SEEKERS = [
   }
 ]
 
-// Fuller CVs for the old sample seekers whose CV text is only a stub ("IT student ...")
+// longer CVs for the old seed seekers (theirs are just one line)
 const OLD_SEEKER_CVS = {
   'zainab@example.com': {
     first: 'Zainab', last: 'Mohammed', email: 'zainab@example.com', phone: '33000003', city: 'Hidd',
@@ -183,7 +183,7 @@ const OLD_SEEKER_CVS = {
   }
 }
 
-// ---------- New companies ----------
+// new companies
 const NEW_COMPANIES = [
   {
     user: { first: 'Hasan', last: 'Mahdi', email: 'hr@awaldigital.bh' },
@@ -203,7 +203,7 @@ const LOGO_FOR = {
   'Nakhla Tech': 'nakhla-tech.svg', PearlSoft: 'pearlsoft.svg', 'Dilmun IT': 'dilmun-it.svg', 'Seef Data': 'seef-data.svg'
 }
 
-// ---------- New jobs ----------
+// new jobs
 // skills: [name, required]
 const JOBS = [
   // Nakhla Tech
@@ -234,7 +234,7 @@ const JOBS = [
     responsibilities: 'Build REST services in Java\nDesign database tables\nWrite automated tests',
     skills: [['Java', true], ['SQL', true], ['Git', false], ['Linux', false]] },
 
-  // Seef Data (Starter: up to 2 active jobs)
+  // Seef Data (starter, max 2 active jobs)
   { key: 'sd_dash', company: 'Seef Data', title: 'Dashboard Frontend Developer', type: 'full_time', mode: 'remote', location: 'Manama', salary: 520, deadline: '2027-01-22', field: 'Computer Science', mustMajor: false, min: 0, max: 2, created: '2026-11-30',
     description: 'Build interactive web dashboards that help our clients understand their data.',
     responsibilities: 'Build charts and tables in React\nWork with data analysts on what to show\nKeep dashboards fast with large data sets',
@@ -244,7 +244,7 @@ const JOBS = [
     responsibilities: 'Write SQL queries\nBuild Power BI reports\nPresent findings to clients',
     skills: [['SQL', true], ['Python', true], ['Power BI', false], ['Excel', false]] },
 
-  // Awal Digital (new, Starter: up to 2 active jobs)
+  // Awal Digital (new, starter, max 2)
   { key: 'aw_frontend', company: 'Awal Digital', title: 'Junior Frontend Developer', type: 'full_time', mode: 'onsite', location: 'Manama', salary: 450, deadline: '2027-01-24', field: 'Computer Science', mustMajor: false, min: 0, max: 1, created: '2026-12-02',
     description: 'Build beautiful websites and landing pages for well-known brands in Bahrain.',
     responsibilities: 'Turn designs into responsive pages\nAdd animations and interactions\nTest on different browsers and phones',
@@ -254,7 +254,7 @@ const JOBS = [
     responsibilities: 'Help build UI components\nPrepare assets from Figma\nJoin client design reviews',
     skills: [['HTML', true], ['CSS', false], ['Figma', false], ['UI/UX Design', false]] },
 
-  // Qamar Labs (new, Growth)
+  // Qamar Labs (new, growth)
   { key: 'qm_react', company: 'Qamar Labs', title: 'React Developer - EdTech', type: 'full_time', mode: 'remote', location: 'Seef', salary: 560, deadline: '2027-02-01', field: 'Computer Science', mustMajor: false, min: 0, max: 2, created: '2026-12-03',
     description: 'Build the web version of our learning app used by schools across the GCC.',
     responsibilities: 'Build lesson and quiz screens in React\nWork in a small remote team with weekly demos\nWrite clean, tested code',
@@ -269,10 +269,10 @@ const JOBS = [
     skills: [['Python', true], ['PostgreSQL', true], ['Git', false]] }
 ]
 
-// ---------- Applications ----------
-// status flow is written to application_history; days = days before today it was sent
+// applications
+// statuses go to application_history, days = how many days ago they applied
 const APPLICATIONS = [
-  // existing Junior Frontend Developer (job 1) at Nakhla Tech: more applicants
+  // more applicants for job 1 (Junior Frontend Developer, Nakhla Tech)
   { job: 1, email: 'maryam.abdulla@example.com', status: 'applied', days: 1 },
   { job: 1, email: 'hussain.ebrahim@example.com', status: 'interview', days: 6,
     interview: { at: '2026-12-08 11:00+03', type: 'in_person', where: 'Nakhla Tech office, Manama', note: 'Please bring your laptop to show one of your projects.', status: 'confirmed' } },
@@ -303,7 +303,7 @@ const APPLICATIONS = [
   { job: 'nk_web', email: 'omar.saleh@example.com', status: 'applied', days: 5 },
   { job: 'nk_web', email: 'reem.khalil@example.com', status: 'applied', days: 2 },
 
-  // Ahmed has an interview invite to answer during the demo
+  // Ahmed has an interview to confirm in the demo
   { job: 'ps_frontend', email: AHMED, status: 'interview', days: 7,
     interview: { at: '2026-12-09 10:00+03', type: 'online', where: 'https://meet.google.com/pearlsoft-interview', note: 'A 30-minute chat about your senior project, then a short React exercise.', status: 'invited' } },
   { job: 'ps_frontend', email: 'maryam.abdulla@example.com', status: 'applied', days: 4 },
@@ -350,7 +350,7 @@ async function main() {
   const { rows: planRows } = await db.query('SELECT id, name, price_bhd_month FROM plans')
   const plan = Object.fromEntries(planRows.map((p) => [p.name, p]))
 
-  // ---------- 1. Logos ----------
+  // 1. logos
   console.log('1. Logos')
   for (const [file, svg] of Object.entries(LOGOS)) fs.writeFileSync(path.join(UPLOADS_DIR, 'logos', file), svg)
   for (const [name, file] of Object.entries(LOGO_FOR)) {
@@ -364,7 +364,7 @@ async function main() {
   try {
     await client.query('BEGIN')
 
-    // ---------- 2. Nakhla Tech → Growth (unlimited jobs + hiring summary) ----------
+    // 2. Nakhla Tech -> Growth plan
     console.log('2. Nakhla Tech plan → Growth')
     const { rows: nk } = await client.query(
       `SELECT c.id, c.user_id FROM companies c JOIN users u ON u.id = c.user_id WHERE u.email = $1`, [NAKHLA])
@@ -381,7 +381,7 @@ async function main() {
        VALUES ($1, $2, 'plan', 'card', $3, $4, $5, 'paid', true, now() - interval '3 days')`,
       [nakhla.user_id, sub[0].id, price, vat, price + vat])
 
-    // ---------- 3. Job seekers + CVs ----------
+    // 3. seekers + CVs
     console.log('3. Job seekers')
     for (const s of SEEKERS) {
       const { rows } = await client.query(
@@ -406,7 +406,7 @@ async function main() {
       newResumes.push({ fileName, text, id })
     }
 
-    // ---------- 4. New companies ----------
+    // 4. companies
     console.log('4. New companies')
     for (const c of NEW_COMPANIES) {
       const { rows: u } = await client.query(
@@ -423,7 +423,7 @@ async function main() {
         [co[0].id, plan[c.plan].id])
     }
 
-    // ---------- 5. Jobs ----------
+    // 5. jobs
     console.log('5. Jobs')
     const { rows: companyRows } = await client.query('SELECT id, name FROM companies')
     const companyId = Object.fromEntries(companyRows.map((c) => [c.name, c.id]))
@@ -448,7 +448,7 @@ async function main() {
     client.release()
   }
 
-  // ---------- 6. CV files on this computer ----------
+  // 6. CV files
   console.log('6. CV PDF files')
   for (const r of newResumes) await writeCvFile(r.fileName, r.text)
   const updatedSeekers = []
@@ -470,7 +470,7 @@ async function main() {
     console.log(`  wrote ${r.file_url} (${r.email})`)
   }
 
-  // ---------- 7. Embeddings + real scores ----------
+  // 7. embeddings + scores
   console.log('7. Embeddings and scores (this takes a minute)')
   for (const r of newResumes) await saveEmbedding(r.id, r.text)
   for (const s of updatedSeekers) await saveEmbedding(s.id, s.text)
@@ -480,7 +480,7 @@ async function main() {
   for (const id of Object.values(jobIds)) await rescoreJob(id)
   for (const s of [...newResumes, ...updatedSeekers]) await rescoreSeeker(s.id)
 
-  // ---------- 8. Applications, history, interviews, notifications ----------
+  // 8. applications, history, interviews, notifications
   console.log('8. Applications')
   const { rows: people } = await db.query(
     `SELECT u.id, u.email, u.first_name, r.id AS resume_id
@@ -539,7 +539,7 @@ async function main() {
       }
     }
 
-    // One "new applicants" notice per Nakhla job (only applicants still waiting for review)
+    // one "new applicants" notification per Nakhla job (only ones not reviewed yet)
     await tx.query(
       `DELETE FROM notifications n USING users u WHERE n.user_id = u.id AND u.email = $1 AND n.type = 'new_applicants'`, [NAKHLA])
     await tx.query(
@@ -560,10 +560,10 @@ async function main() {
     tx.release()
   }
 
-  // Strong matches → "A new job matches your profile" notifications (skips jobs already applied to)
+  // notify strong matches about new jobs (skip if already applied)
   for (const id of Object.values(jobIds)) await notifyNewMatches(id)
 
-  // ---------- Summary ----------
+  // print summary
   const { rows: top } = await db.query(
     `SELECT j.title, c.name AS company, ms.score, ms.is_qualified, (ms.breakdown->>'cvIncluded') AS cv
        FROM match_scores ms JOIN jobs j ON j.id = ms.job_id JOIN companies c ON c.id = j.company_id

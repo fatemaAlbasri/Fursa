@@ -9,7 +9,7 @@ const { isEmail, clean, toList, JOB_TYPES, WORK_MODES, pickList, toPhone, toCrNu
 const fieldErrors = (res, fields) =>
   res.status(400).json({ error: 'Please fix the highlighted fields', fields })
 
-// Email / company name already used by someone else
+// email / company name taken by someone else
 const duplicateError = (err, res) => {
   if (err.code !== '23505') return false
   if (err.constraint === 'users_email_key') {
@@ -23,11 +23,11 @@ const duplicateError = (err, res) => {
   return false
 }
 
-// Matches depend on skills, major, experience and preferences → score again after answering
+// these affect matching so rescore after responding
 const rescoreLater = (userId) =>
   rescoreSeeker(userId).catch((err) => console.error('Scoring after profile edit failed:', err.message))
 
-// First name, last name, email (seeker "Personal details" and company "HR contact")
+// first name, last name, email (seeker personal details / company HR contact)
 const checkAccount = (body, errors) => {
   const firstName = clean(body.firstName)
   const lastName = clean(body.lastName)
@@ -46,7 +46,7 @@ const saveAccount = (client, userId, a) =>
     [userId, a.firstName, a.lastName, a.email]
   )
 
-// GET /api/profile (seeker + company) 
+// GET /api/profile (seeker + company)
 const getProfile = async (req, res, next) => {
   try {
     const id = req.user.id
@@ -118,7 +118,7 @@ const updateSeekerDetails = async (req, res, next) => {
   if (!graduationStatus) errors.graduationStatus = 'Required'
   else if (graduationStatus.length > 30) errors.graduationStatus = 'Too long'
 
-  // empty = unknown (left out of the match score)
+  // empty = unknown (not used in the score)
   let years = null
   if (body.yearsExperience !== undefined && body.yearsExperience !== null && body.yearsExperience !== '') {
     years = Number(body.yearsExperience)
@@ -155,7 +155,7 @@ const updateSeekerSkills = async (req, res, next) => {
   try {
     const saved = await inTransaction(async (client) => {
       const ids = await skillIds(client, skills)
-      // replace the seeker's skills with the new list
+      // replace all their skills with the new list
       await client.query('DELETE FROM seeker_skills WHERE seeker_id = $1', [req.user.id])
       await client.query(
         `INSERT INTO seeker_skills (seeker_id, skill_id) SELECT $1, unnest($2::int[])`,
@@ -175,7 +175,7 @@ const updateSeekerSkills = async (req, res, next) => {
   }
 }
 
-// PUT /api/profile/seeker/preferences 
+// PUT /api/profile/seeker/preferences
 const updateSeekerPreferences = async (req, res, next) => {
   try {
     const jobTypes = pickList(req.body?.jobTypes, JOB_TYPES)
@@ -193,7 +193,6 @@ const updateSeekerPreferences = async (req, res, next) => {
 
 // PUT /api/profile/company/details
 // { companyName, industry, location, website?, phone?, about? }
-// Company name, industry, location, website, phone, about → { values, errors }
 function readCompanyDetails(body) {
   const errors = {}
 
@@ -242,7 +241,7 @@ const updateCompanyDetails = async (req, res, next) => {
   }
 }
 
-// PUT /api/profile/company/logo  FormData { logo } 
+// PUT /api/profile/company/logo FormData { logo }
 const updateCompanyLogo = async (req, res, next) => {
   if (!req.file) return res.status(400).json({ error: 'Choose an image for the logo' })
   try {
@@ -255,7 +254,6 @@ const updateCompanyLogo = async (req, res, next) => {
     const logoUrl = fileUrl(req.file)
     await db.query('UPDATE companies SET logo_url = $2 WHERE user_id = $1', [req.user.id, logoUrl])
 
-    // delete the old logo file 
     const old = rows[0].logo_url
     if (old && old.startsWith('/uploads/logos/')) {
       removeFiles([{ path: path.join(UPLOADS_DIR, 'logos', path.basename(old)) }])
@@ -267,7 +265,7 @@ const updateCompanyLogo = async (req, res, next) => {
   }
 }
 
-// DELETE /api/profile/company/logo → no logo (the company's first letter shows instead)
+// DELETE /api/profile/company/logo - removes the logo (shows the first letter instead)
 const removeCompanyLogo = async (req, res, next) => {
   try {
     const { rows } = await db.query(
@@ -276,7 +274,6 @@ const removeCompanyLogo = async (req, res, next) => {
     )
     if (!rows[0]) return res.status(404).json({ error: 'Company not found' })
 
-    // delete the old logo file
     const old = rows[0].logo_url
     if (old && old.startsWith('/uploads/logos/')) {
       removeFiles([{ path: path.join(UPLOADS_DIR, 'logos', path.basename(old)) }])
@@ -303,8 +300,8 @@ const updateCompanyContact = async (req, res, next) => {
 }
 
 // PUT /api/profile/company/review { companyName, crNumber, industry, location, website, phone, about, note? }
-// Only a rejected company: it fixes its details and goes back to 'pending' for the admin.
-// The admin's last reason is kept so the admin sees what was wrong before.
+// only for rejected companies, they fix their info and go back to pending.
+// we keep the old rejection reason so the admin can see it
 async function resubmitCompany(req, res, next) {
   const body = req.body || {}
   const { values: v, errors } = readCompanyDetails(body)

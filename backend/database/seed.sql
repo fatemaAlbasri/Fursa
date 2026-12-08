@@ -1,16 +1,14 @@
--- =====================================================================
---  Fursa — Test data (run AFTER schema.sql)
---  All people and companies are invented. Every account's password is:  Fursa@123
--- =====================================================================
-CREATE EXTENSION IF NOT EXISTS pgcrypto;   -- for crypt() password hashing (bcrypt)
+-- test data, run after schema.sql
+-- all names are made up. password for every account: Fursa@123
+CREATE EXTENSION IF NOT EXISTS pgcrypto;   -- for crypt() (bcrypt hashes)
 
--- ---------- Plans ----------
+-- plans
 INSERT INTO plans (id, name, price_bhd_month, max_active_jobs, has_ai_ranking, has_match_reasons, has_bulk_actions, has_hiring_summary) VALUES
  (1, 'Free',    0.000,  1,    false, false, false, false),
  (2, 'Starter', 15.000, 2,    true,  true,  true,  false),
  (3, 'Growth',  25.000, NULL, true,  true,  true,  true);
 
--- ---------- Skills (a starter list, users can add more) ----------
+-- skills (starter list)
 INSERT INTO skills (id, name) VALUES
  (1,'JavaScript'),(2,'React'),(3,'SQL'),(4,'HTML'),(5,'CSS'),(6,'Git'),(7,'Node.js'),
  (8,'Python'),(9,'Excel'),(10,'Power BI'),(11,'Networking'),(12,'English'),(13,'Arabic'),
@@ -20,7 +18,7 @@ INSERT INTO skills (id, name) VALUES
  (27,'Machine Learning'),(28,'UI/UX Design'),(29,'Figma'),(30,'Communication'),
  (31,'Project Management'),(32,'Accounting');
 
--- ---------- Users (1 admin, 4 employers, 6 seekers) ----------
+-- users: 1 admin, 4 employers, 6 seekers
 INSERT INTO users (id, first_name, last_name, email, password_hash, role, created_at) VALUES
  (1,  'Admin',  'Fursa',     'admin@fursa.bh',        crypt('Fursa@123', gen_salt('bf')), 'admin',    '2026-06-01'),
  (2,  'Huda',   'Saleh',     'hr@nakhlatech.bh',      crypt('Fursa@123', gen_salt('bf')), 'employer', '2026-06-15'),
@@ -34,7 +32,7 @@ INSERT INTO users (id, first_name, last_name, email, password_hash, role, create
  (10, 'Sara',   'Jaffar',    'sara@example.com',      crypt('Fursa@123', gen_salt('bf')), 'seeker',   '2026-11-02'),
  (11, 'Hamad',  'Rashid',    'hamad@example.com',     crypt('Fursa@123', gen_salt('bf')), 'seeker',   '2026-11-21');
 
--- ---------- Seeker profiles ----------
+-- seeker profiles
 INSERT INTO seeker_profiles (user_id, phone, major, graduation_status, years_experience, job_types, work_modes) VALUES
  (6, '+97333000001', 'Computer Science', 'Graduated', 0.5, '{full_time,internship}', '{onsite,hybrid}'),
  (7, '+97333000002', 'Computer Science', 'Graduated', 1.0, '{full_time}', '{remote,hybrid}'),
@@ -51,7 +49,7 @@ INSERT INTO seeker_skills (seeker_id, skill_id) VALUES
  (10,3),(10,9),(10,8),(10,12),
  (11,9),(11,14),(11,12),(11,13);
 
--- ---------- Resumes (Fatima has an old CV and a current one) ----------
+-- resumes (Fatima has an old one + a current one)
 INSERT INTO resumes (id, seeker_id, file_name, file_url, parsed_text, parsed_experience, parsed_languages, is_current, uploaded_at) VALUES
  (1, 6,  'fatima_cv_old.pdf', '/uploads/cv/1.pdf', 'IT graduate looking for a job.', 'None stated', 'English, Arabic', false, '2026-09-20'),
  (2, 6,  'my_cv.pdf',         '/uploads/cv/2.pdf', E'Fatima Ali\nfatima@example.com | +973 3300 0001 | Manama, Bahrain\nIT graduate looking for a job.\n\nEducation\nBSc Computer Science, University of Bahrain\n\nProjects\nMade a website for my senior project.\n\nSkills\nJS, react, databases\n\nHobbies\nReading, football', '6-month internship', 'English, Arabic', true, '2026-10-08'),
@@ -61,8 +59,8 @@ INSERT INTO resumes (id, seeker_id, file_name, file_url, parsed_text, parsed_exp
  (6, 10, 'sara_cv.pdf',       '/uploads/cv/6.pdf', 'Information Systems graduate ...', 'None stated', 'English', true, '2026-09-27'),
  (7, 11, 'hamad_cv.pdf',      '/uploads/cv/7.pdf', 'Business student ...', 'Part-time retail', 'English, Arabic', true, '2026-10-05');
 
--- ---------- Companies + subscriptions ----------
--- the sample companies are already checked by the admin (status 'approved')
+-- companies and subscriptions
+-- already approved by admin
 INSERT INTO companies (id, user_id, name, website, industry, location, phone, about, cr_number, status, reviewed_at) VALUES
  (1, 2, 'Nakhla Tech',  'www.nakhlatech.bh', 'Technology', 'Manama',   '+97317000001', 'Builds web and mobile apps for local businesses.', '101234-1', 'approved', '2026-09-01'),
  (2, 3, 'PearlSoft',    'www.pearlsoft.bh',  'Software',   'Seef',     '+97317000002', 'Software house focused on fintech products.',      '102345-1', 'approved', '2026-09-01'),
@@ -75,7 +73,7 @@ INSERT INTO subscriptions (id, company_id, plan_id, status, started_at, renews_a
  (3, 3, 1, 'active', '2026-09-15', NULL),
  (4, 4, 2, 'active', '2026-09-20', '2026-10-20');
 
--- ---------- Jobs ----------
+-- jobs
 INSERT INTO jobs (id, company_id, job_type, work_mode, location, title, description, responsibilities, salary, deadline, field, major_must_have, min_years, max_years, language, status, created_at) VALUES
  (1, 1, 'full_time', 'onsite', 'Manama', 'Junior Frontend Developer', 'Build the React frontend of our client apps.', 'Build UI screens; fix bugs; work with the backend team.', 450.000, '2026-12-31', 'Computer Science', true, 0, 2, 'English', 'open', '2026-10-05'),
  (2, 2, 'internship', 'hybrid', 'Seef', 'Software Engineering Intern', 'Three-month internship in our product team.', 'Write and test code; join daily stand-ups.', NULL, '2027-01-15', 'Computer Science', false, 0, 1, 'English', 'open', '2026-10-08'),
@@ -107,7 +105,7 @@ INSERT INTO job_skills (job_id, skill_id, is_required) VALUES
  (5,5,false),
  (5,1,false);
 
--- ---------- Related fields (Education score: related = 0.5) ----------
+-- related fields (0.5 in education)
 INSERT INTO related_fields (field_a, field_b) VALUES
  ('Computer Science', 'Information Technology'),
  ('Computer Science', 'Computer Engineering'),
@@ -118,9 +116,9 @@ INSERT INTO related_fields (field_a, field_b) VALUES
  ('Information Technology', 'Cybersecurity'),
  ('Information Systems', 'Business Administration');
 
--- ---------- Match scores (normally written by the scoring algorithm) ----------
--- Scores below were calculated with the Fursa scoring algorithm (CV component excluded:
--- test data has no embeddings, so the remaining weights are rescaled).
+-- match scores (usually the app calculates these)
+-- calculated with our scoring algorithm, without the CV part
+-- since the test data has no embeddings (other weights rescaled)
 INSERT INTO match_scores (job_id, seeker_id, score, tier, is_qualified, breakdown) VALUES
  (1, 6, 91, 'strong', true, '{"skills": 0.857, "education": 1, "preference": 1.0, "experience": 1, "matchedRequired": "2/2", "missing": ["Git"], "cvIncluded": false}'),
  (1, 7, 97, 'strong', true, '{"skills": 1.0, "education": 1, "preference": 0.75, "experience": 1, "matchedRequired": "2/2", "missing": [], "cvIncluded": false}'),
@@ -132,9 +130,9 @@ INSERT INTO match_scores (job_id, seeker_id, score, tier, is_qualified, breakdow
  (4, 10, 76, 'good', false, '{"skills": 0.714, "education": 1, "preference": 0.5, "experience": 1, "matchedRequired": "1/2", "missing": ["Power BI"], "cvIncluded": false}'),
  (4, 6, 56, 'low', false, '{"skills": 0.429, "education": 0.5, "preference": 0.75, "experience": 1, "matchedRequired": "1/2", "missing": ["Power BI", "Excel", "Python"], "cvIncluded": false}');
 
--- ---------- Applications (one in every status, like the wireframes) ----------
+-- applications, at least one per status
 INSERT INTO applications (id, job_id, seeker_id, resume_id, status, rejection_reason, applied_at) VALUES
- (1, 1, 6,  1, 'shortlisted', NULL, '2026-10-08'),   -- sent the OLD CV, later replaced
+ (1, 1, 6,  1, 'shortlisted', NULL, '2026-10-08'),   -- applied with the old CV
  (2, 1, 7,  3, 'interview',   NULL, '2026-10-07'),
  (3, 2, 6,  2, 'applied',     NULL, '2026-10-12'),
  (4, 3, 9,  5, 'accepted',    NULL, '2026-10-01'),
@@ -158,7 +156,7 @@ INSERT INTO interviews (application_id, scheduled_at, type, location_or_link, no
  (2, '2026-10-20 10:00+03', 'in_person', 'Nakhla Tech office, Manama', 'Bring a copy of your CV and your student ID.', NULL, 'confirmed'),
  (4, '2026-10-06 11:00+03', 'online',    'https://meet.example.com/abc', NULL, 'Good communication skills.', 'done');
 
--- ---------- AI CV Optimizer ----------
+-- AI CV optimizer
 INSERT INTO cv_reviews (id, resume_id, strength_score, potential_score, is_advanced, comparison, created_at) VALUES
  (1, 2, 72, 88, true,
   '{"short_summary": true, "projects_with_tools": true, "full_skill_names": true, "portfolio_link": false, "relevant_courses": false, "one_page": true}',
@@ -171,7 +169,7 @@ INSERT INTO cv_suggestions (review_id, section, before_text, after_text, reason,
  (1,'education','BSc Computer Science, University of Bahrain', 'BSc Computer Science, University of Bahrain (2026) · Courses: Web Development, Database Systems', 'Courses show your skills when you have little work experience.', 1, false, 'pending'),
  (1,'layout',   'Education → Projects → Skills', 'Projects → Skills → Education', 'Puts your strongest section first.', 1, false, 'dismissed');
 
--- ---------- Notifications ----------
+-- notifications
 INSERT INTO notifications (user_id, application_id, job_id, type, title, message, is_read, created_at) VALUES
  (7,  2,    NULL, 'interview',   'Interview scheduled',        'Nakhla Tech invited you to an interview for Junior Frontend Developer on 20 Oct, 10:00 AM.', false, '2026-10-12 08:00+03'),
  (6,  NULL, 1,    'new_matches', '3 new jobs match your skills','Including Junior Frontend Developer at Nakhla Tech · 92% match.', false, '2026-10-12 05:00+03'),
@@ -180,13 +178,13 @@ INSERT INTO notifications (user_id, application_id, job_id, type, title, message
  (6,  NULL, NULL, 'cv_ready',    'Your CV suggestions are ready','We found 5 ways to improve your CV.', true, '2026-10-08 10:00+03'),
  (6,  NULL, 2,    'deadline',    'Deadline soon',               'Software Engineering Intern at PearlSoft closes in 2 days.', true, '2026-10-07 10:00+03');
 
--- ---------- Payments (simulated) ----------
+-- payments (fake)
 INSERT INTO payments (user_id, subscription_id, cv_review_id, item, method, subtotal_bhd, vat_bhd, total_bhd, status, is_simulated, paid_at) VALUES
  (2, 1,    NULL, 'plan',               'card',       15.000, 1.500, 16.500, 'paid', true, '2026-10-12'),
  (3, 2,    NULL, 'plan',               'benefitpay', 25.000, 2.500, 27.500, 'paid', true, '2026-10-01'),
  (6, NULL, 1,    'advanced_cv_report', 'card',        2.000, 0.200,  2.200, 'paid', true, '2026-10-12');
 
--- ---------- Reset ID counters (because we inserted IDs by hand) ----------
+-- fix the id sequences since we inserted ids manually
 DO $$
 DECLARE t text;
 BEGIN

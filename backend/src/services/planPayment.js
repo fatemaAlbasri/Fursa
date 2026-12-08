@@ -1,11 +1,11 @@
 const db = require('../config/db')
 const { sendMail } = require('../config/mailer')
 
-// Shared by plan changes (PlanController) and company sign up with a paid plan (AuthController).
+// used by PlanController (changing plan) and AuthController (signup with a paid plan)
 
 const PAYMENT_METHODS = ['card']
 
-// Price + VAT 10% , total = subtotal + vat exactly
+// price + 10% VAT, total = subtotal + vat
 const PLAN_COLUMNS = `
   p.id, p.name, p.price_bhd_month, p.max_active_jobs,
   p.has_ai_ranking, p.has_match_reasons, p.has_bulk_actions, p.has_hiring_summary,
@@ -28,8 +28,8 @@ const paymentOut = (p) => ({
   paid_at: p.paid_at
 })
 
-// New active subscription for the company (+ simulated payment if the plan costs money)
-// and a notification. `plan` = a row selected with PLAN_COLUMNS. Run inside a transaction.
+// creates the subscription (+ fake payment if it's not free)
+// and a notification. plan = row from PLAN_COLUMNS. call it inside a transaction
 async function startSubscription(client, { userId, companyId, plan, method }) {
   const isPaid = Number(plan.price_bhd_month) > 0
   const { rows: sub } = await client.query(
@@ -63,7 +63,7 @@ async function startSubscription(client, { userId, companyId, plan, method }) {
   return { subscription: sub[0], payment }
 }
 
-// "Email me the receipt" — sent after answering, a failed email never fails the payment
+// receipt email, sent after responding so a failed email doesn't fail the payment
 function emailReceipt(userId, payment) {
   const p = paymentOut(payment)
   db.query('SELECT email, first_name FROM users WHERE id = $1', [userId])

@@ -1,4 +1,4 @@
-// Login token checks: token_version invalidation (logout, password change, reset)
+// token_version tests (logout, password change, reset)
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret'
 
 jest.mock('../config/db', () => ({ query: jest.fn(), connect: jest.fn() }))
