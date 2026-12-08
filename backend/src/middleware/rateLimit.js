@@ -1,5 +1,5 @@
-// Simple in-memory limit per IP, 10 requests per hour.
-// Resets when the server restarts; good enough to stop someone spamming a route.
+// simple rate limit per IP: max requests every few minutes, stored in memory
+// resets on restart but that's fine for stopping spam
 function rateLimit(max, minutes) {
   const hits = new Map() 
 

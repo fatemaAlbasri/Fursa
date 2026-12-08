@@ -1,4 +1,3 @@
-// CV file access and account-deletion file cleanup
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret'
 
 jest.mock('../config/db', () => ({
@@ -45,7 +44,7 @@ describe('downloadApplicantCv', () => {
     db.query.mockResolvedValueOnce({ rows: [{ file_name: 'my_cv.pdf', file_url: '/uploads/cv/x.pdf' }] })
     const res = mockRes()
     await JobController.downloadApplicantCv(req(), res, jest.fn())
-    // ownership is part of the query: application id, job id and the company user
+    // ownership check is in the query (app id, job id, company user)
     expect(db.query.mock.calls[0][1]).toEqual([6, 1, 2])
     expect(db.query.mock.calls[0][0]).toMatch(/c\.user_id = \$3/)
     expect(db.query.mock.calls[0][0]).toMatch(/r\.id = a\.resume_id/)
@@ -87,7 +86,7 @@ describe('deleteAccount file cleanup', () => {
   })
   afterEach(() => unlink.mockRestore())
 
-  // Answers the controller's queries in order
+  // returns the query results in order
   const answer = (files, stillUsed) => {
     client.query.mockImplementation(async (sql) => {
       if (/SELECT password_hash/.test(sql)) return { rows: [{ password_hash: 'h', email: 'a@b.c', first_name: 'A' }] }

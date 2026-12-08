@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from '../../shared/api.js'
 
-// Loads one page of an admin list.
-// path = '/admin/seekers', tabKey = the query name for the tab ('tab', 'plan' or 'status')
+// loads one page of an admin list (tabKey = 'tab', 'plan' or 'status')
 export default function useAdminList(path, tabKey) {
   // ?tab=pending in the address opens that tab first (e.g. the Overview's "waiting for review" link)
   const [tab, setTab] = useState(() => new URLSearchParams(window.location.search).get('tab') || 'all')

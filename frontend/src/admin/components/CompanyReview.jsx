@@ -5,11 +5,7 @@ import Notice from '../../shared/components/Notice.jsx'
 import { formatShortDate } from '../utils/format.js'
 import '../styles/CompanyReview.css'
 
-// Admin only, on top of /admin/companies/:id: check a new company and approve or reject it.
-// pending  → "Your decision": Approve / Reject, each saying what happens
-// rejected → the reason that was sent + a small "Approve instead" (the company can also fix and send again)
-// approved → just the status and the details
-// Reject always asks for a reason (the company sees it in the app and by email).
+// admin box on a company's page: approve or reject a new company (reject needs a reason)
 const STATUS = {
   pending: { label: 'Waiting for review', text: "This company can't publish jobs until you decide." },
   approved: { label: 'Approved', text: 'This company can publish jobs.' },

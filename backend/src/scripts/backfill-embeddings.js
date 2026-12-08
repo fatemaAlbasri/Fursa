@@ -1,7 +1,6 @@
-// One-off script: creates embeddings for data that was added with SQL (seed data)
-// and recalculates all match scores.
-// Put this file in: src/scripts/backfill-embeddings.js
-// Run from the backend folder:  node src/scripts/backfill-embeddings.js
+// one time script: makes embeddings for data inserted with sql (seed)
+// and recalculates the match scores
+// run from backend/: node src/scripts/backfill-embeddings.js
 require('dotenv').config()
 const db = require('../config/db')
 const { aiEnabled } = require('../services/cvAi')
@@ -14,14 +13,14 @@ async function main() {
     process.exit(1)
   }
 
-  // 1. Jobs: embedding from title + skills + description (same as when a job is saved)
+  // jobs (title + skills + description, same as on save)
   const { rows: jobs } = await db.query(`SELECT id, title FROM jobs WHERE status = 'open'`)
   for (const job of jobs) {
     await saveJobEmbedding(job.id)
     console.log(`Job ${job.id} (${job.title}): embedding saved`)
   }
 
-  // 2. Seekers: embedding from the text of their current CV
+  // seekers (from their current CV text)
   const { rows: seekers } = await db.query(
     `SELECT sp.user_id, r.parsed_text
        FROM seeker_profiles sp
@@ -36,7 +35,7 @@ async function main() {
     console.log(`Seeker ${s.user_id}: embedding saved`)
   }
 
-  // 3. Recalculate every score now that the embeddings exist
+  // rescore everything
   for (const job of jobs) {
     await rescoreJob(job.id)
     console.log(`Job ${job.id}: scores recalculated`)

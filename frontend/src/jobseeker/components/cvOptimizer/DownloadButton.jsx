@@ -2,9 +2,7 @@ import { useState } from 'react'
 import { DownloadIcon } from '../../../shared/components/icons.jsx'
 import { downloadPdf } from '../../utils/cvOptimizerApi.js'
 
-// Downloads one of the optimizer PDFs with the sign-in token, and shows the backend's message if it fails
-// (e.g. 422 for a CV that isn't in English)
-// title = tooltip on the button
+// downloads an optimizer PDF and shows the backend error if it fails
 export default function DownloadButton({ path, fileName, className, title, children }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')

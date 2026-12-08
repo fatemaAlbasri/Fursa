@@ -13,7 +13,7 @@ const countUnread = async (userId) => {
   return rows[0].unread
 }
 
-// GET /api/notifications → the notifications page (newest first) + unread count
+// GET /api/notifications - newest first + unread count
 const getNotifications = async (req, res, next) => {
   try {
     const { rows } = await db.query(
@@ -30,7 +30,7 @@ const getNotifications = async (req, res, next) => {
   }
 }
 
-// GET /api/notifications/unread-count → just the number on the bell
+// GET /api/notifications/unread-count - for the bell icon
 const getUnreadCount = async (req, res, next) => {
   try {
     res.json({ unread: await countUnread(req.user.id) })
@@ -39,13 +39,13 @@ const getUnreadCount = async (req, res, next) => {
   }
 }
 
-// PATCH /api/notifications/:id/read → when the user clicks one
+// PATCH /api/notifications/:id/read - when they click it
 const markRead = async (req, res, next) => {
   try {
     const id = parseId(req)
     if (!id) return res.status(400).json({ error: 'Invalid notification id' })
 
-    // user_id in the WHERE: nobody can mark someone else's notification
+    // user_id check so you can't mark other people's notifications
     const { rowCount } = await db.query(
       'UPDATE notifications SET is_read = true WHERE id = $1 AND user_id = $2',
       [id, req.user.id]
@@ -57,7 +57,7 @@ const markRead = async (req, res, next) => {
   }
 }
 
-// PATCH /api/notifications/read-all → the "Mark all as read" button
+// PATCH /api/notifications/read-all - mark all as read
 const markAllRead = async (req, res, next) => {
   try {
     const { rowCount } = await db.query(

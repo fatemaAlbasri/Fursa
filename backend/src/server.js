@@ -17,11 +17,10 @@ async function start() {
     process.exit(1)
   }
 
-  // close expired jobs
   autoCloseJobs()
   setInterval(autoCloseJobs, 60 * 60 * 1000)
 
-  // simulated monthly renewals + reminders
+  // monthly plan renewals + reminders (simulated)
   renewPlans()
   setInterval(renewPlans, 60 * 60 * 1000)
 

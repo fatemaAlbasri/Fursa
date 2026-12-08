@@ -1,5 +1,4 @@
-// AI CV Optimizer calls. Same base URL and token as shared/api.js, but errors keep the HTTP status
-// (the optimizer needs to tell 404 / 422 / 429 / 502 / 503 apart) and PDFs are downloaded as files.
+// CV optimizer api calls, errors keep the status code and PDFs download as files
 const API = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
 
 const authHeader = () => {
@@ -47,8 +46,7 @@ export function uploadCv(file) {
   return request('/cv', { method: 'POST', body: data })
 }
 
-// A signed-in file route (e.g. an applicant's CV) as a Blob, for previewing or saving.
-// Throws { status, error } like the other calls here.
+// gets a signed-in file (like an applicant CV) as a Blob
 export async function fetchFileBlob(path) {
   let res
   try {

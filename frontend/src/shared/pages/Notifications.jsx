@@ -27,8 +27,7 @@ import {
 } from '../utils/notifications.js'
 import '../styles/Notifications.css'
 
-// Notifications page for both roles (/jobseeker/notifications and /company/notifications).
-// Newest first. Clicking one marks it as read and opens its page if it has one.
+// notifications page for both roles
 
 // Icon for each notification type. Split by role because "deadline" is different for each one.
 const TYPE_ICONS = {

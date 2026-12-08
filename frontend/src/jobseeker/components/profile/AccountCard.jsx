@@ -4,8 +4,7 @@ import { LockIcon, TrashIcon } from '../../../shared/components/icons.jsx'
 import { Section, ShieldIcon } from './ProfileParts.jsx'
 import DeleteAccountDialog from './DeleteAccountDialog.jsx'
 
-// "Account": Change password (the existing page) and Delete my account (a pop-up, wireframe 21).
-// onLogout = "log out instead" in the pop-up (the page's own Log out confirmation).
+// Account card: change password + delete account
 export default function AccountCard({ email, onLogout }) {
   const [open, setOpen] = useState(false)
 

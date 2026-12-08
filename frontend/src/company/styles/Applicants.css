@@ -474,7 +474,7 @@
   color: #0e6466;
 }
 
-/*  No jobs / no applicants yet  */
+/* No jobs / no applicants yet */
 .ap-blank {
   display: flex;
   flex-direction: column;
@@ -590,7 +590,7 @@
   .ap-row--loading .sk.ap-sk-ring {
     display: none;
   }
-  /* Shortlist , Reject side by side, the sort under them */
+  /* Shortlist, Reject side by side, the sort under them */
   .ap-toolbar__right {
     width: 100%;
   }

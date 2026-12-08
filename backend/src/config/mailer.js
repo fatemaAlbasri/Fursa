@@ -1,6 +1,6 @@
 const nodemailer = require('nodemailer');
 
-// Without SMTP settings in .env (local development) emails are printed to the console instead
+// no SMTP in .env (local), just log the email to the console
 const transporter = process.env.SMTP_HOST
   ? nodemailer.createTransport({
       host: process.env.SMTP_HOST,

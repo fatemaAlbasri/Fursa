@@ -4,7 +4,7 @@ const { reviewCv, applySuggestions, missingContent, afterAllChanges, reachableSc
 const { renderCv, renderReport } = require('../services/cvPdf')
 const { receiptNo, emailReceipt } = require('../services/planPayment')
 
-// Advanced CV report (simulated payment). VAT is 10%, the same as plan payments
+// advanced CV report (fake payment), VAT 10% like the plans
 const REPORT_PRICE = { subtotal: 2, vat: 0.2, total: 2.2 }
 const PAYMENT_METHODS = ['card']
 const SUGGESTION_STATUSES = ['pending', 'accepted', 'dismissed']
@@ -42,7 +42,7 @@ async function loadSuggestions(reviewId) {
   return rows
 }
 
-// The rewrites are what the report sells, so locked ones never leave the server
+// locked rewrites are the paid part so don't send them
 function formatSuggestion(s, isAdvanced) {
   const summary = { id: s.id, section: s.section, beforeText: s.before_text }
   if (!isAdvanced && !s.is_free_preview) return { ...summary, locked: true }
@@ -71,8 +71,8 @@ function formatReview(review, suggestions, resume, missing, currentScore, reacha
     missing,
     createdAt: review.created_at,
     currentScore,
-    // Shown before paying too, so nobody pays expecting more than the rewrites can give.
-    // potentialScore: after every rewrite. reachableScore: after the rewrites and everything in "missing"
+    // shown before paying too so people know what they're getting.
+    // potentialScore = with all rewrites, reachableScore = rewrites + the missing stuff
     potentialScore: review.potential_score,
     reachableScore: reachable,
     ...(isAdvanced
@@ -92,7 +92,7 @@ function formatReview(review, suggestions, resume, missing, currentScore, reacha
           }
         }
       : {
-          // false when the free suggestion is the only one: there is nothing to pay for
+          // false if there's only the free suggestion (nothing to buy)
           canUnlock: suggestions.some((s) => !s.is_free_preview),
           reportPrice: { subtotalBhd: REPORT_PRICE.subtotal, vatBhd: REPORT_PRICE.vat, totalBhd: REPORT_PRICE.total }
         })
@@ -105,8 +105,8 @@ async function reviewResponse(resume) {
   const suggestions = await loadSuggestions(review.id)
   const currentScore = await scoreAcceptedSuggestions(resume.parsed_text, suggestions)
   const after = await afterAllChanges(resume.parsed_text, suggestions)
-  // Paid users see every rewrite, so "what only you can add" and the comparison are what's left after them,
-  // the same as the PDF report. Free users can't use the rewrites, so they see their CV as it is
+  // paid: missing items + comparison are calculated after applying all rewrites (same as the pdf).
+  // free: they don't get the rewrites so show the CV as is
   const advanced = review.is_advanced
 
   return formatReview(
@@ -123,7 +123,7 @@ async function getReview(req, res, next) {
   try {
     const resume = await loadCurrentResume(req.user.id)
     if (!resume) return res.status(404).json({ error: 'Please upload your CV first' })
-    // Without readable text there is nothing to show; the frontend asks for a new upload
+    // no text = nothing to show, frontend will ask them to upload again
     if (!resume.parsed_text) return res.json({ review: null, canReview: false })
     res.json({ review: await reviewResponse(resume), canReview: true })
   } catch (err) {
@@ -131,7 +131,7 @@ async function getReview(req, res, next) {
   }
 }
 
-// The same CV uploaded again keeps its review, so its score doesn't change and it isn't paid for twice
+// uploading the same CV again keeps the old review (same score, no paying twice)
 async function reuseReview(resume, seekerId) {
   const { rowCount } = await db.query(
     `UPDATE cv_reviews SET resume_id = $1
@@ -155,7 +155,7 @@ async function createReview(req, res, next) {
       return res.status(422).json({ error: "We couldn't read this CV. Please upload a PDF or Word file that isn't a scanned image." })
     }
 
-    // A CV file never changes, so one review per CV (and paying again is never needed)
+    // one review per CV since the file doesn't change
     const existing = await reviewResponse(resume)
     if (existing) return res.json({ review: existing })
 
@@ -174,7 +174,7 @@ async function createReview(req, res, next) {
     client = await db.connect()
     try {
       await client.query('BEGIN')
-      // Two clicks at once: the second one waits here, then finds the first one's review
+      // double click: second request waits here then finds the first review
       await client.query('SELECT id FROM resumes WHERE id = $1 FOR UPDATE', [resume.id])
       if (await loadReview(resume.id, client)) {
         await client.query('COMMIT')
@@ -186,7 +186,7 @@ async function createReview(req, res, next) {
          VALUES ($1, $2, $3, $4) RETURNING id`,
         [resume.id, result.strength, result.potential, result.comparison]
       )
-      // The first suggestion (the most useful section) is the free one
+      // first suggestion is free
       for (const [i, s] of result.suggestions.entries()) {
         await client.query(
           `INSERT INTO cv_suggestions (review_id, section, before_text, after_text, reason, points, is_free_preview)
@@ -194,7 +194,7 @@ async function createReview(req, res, next) {
           [rows[0].id, s.section, s.before, s.after, s.reason, s.points, i === 0]
         )
       }
-      // Lets the seeker know the review is ready, in case they left the page while it was running
+      // notify them in case they left the page
       await client.query(
         `INSERT INTO notifications (user_id, type, title, message) VALUES ($1, 'cv_ready', $2, $3)`,
         [
@@ -223,7 +223,7 @@ async function unlock(req, res, next) {
   }
 
   let client
-  let payment = null // the new payment, for "Email me the receipt"
+  let payment = null // for the receipt email
   try {
     const resume = await loadCurrentResume(req.user.id)
     const review = resume && (await loadReview(resume.id))
@@ -232,7 +232,7 @@ async function unlock(req, res, next) {
     client = await db.connect()
     try {
       await client.query('BEGIN')
-      // Locks the review so a double click can't charge twice
+      // lock the review so double clicking doesn't charge twice
       const { rows } = await client.query('SELECT is_advanced FROM cv_reviews WHERE id = $1 FOR UPDATE', [review.id])
       if (!rows[0].is_advanced) {
         const { rows: locked } = await client.query(
@@ -333,7 +333,7 @@ async function downloadReport(req, res, next) {
     if (!review.is_advanced) return res.status(403).json({ error: 'Unlock the advanced report to download it' })
 
     const suggestions = await loadSuggestions(review.id)
-    // Shown beside the "after all changes" score, so worked out on the CV with every suggestion used
+    // calculated on the CV with all suggestions applied (shown next to the "after" score)
     const after = await afterAllChanges(resume.parsed_text, suggestions)
     const buffer = await renderReport({
       review: { ...review, comparison: after.comparison },

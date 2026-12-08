@@ -30,7 +30,7 @@ import '../styles/JobDetails.css'
 // Same check the backend does: the id must be a whole number above 0
 const isValidId = (id) => Number.isInteger(Number(id)) && Number(id) > 0
 
-// "www.company.bh" , "https://www.company.bh" so the link opens the real site
+// "www.company.bh" -> "https://www.company.bh" so the link opens the real site
 const websiteUrl = (site) =>
   /^https?:\/\//i.test(site) ? site : `https://${site}`
 
@@ -53,9 +53,7 @@ function Requirement({ label, value, ok }) {
   )
 }
 
-// Big match ring in the header; the coloured part fills up when the page opens
-// (circle length 2πr = 251.3 for r = 40). Same colours as the job lists:
-// teal 80+, amber below 80, pale red (muted) = doesn't qualify.
+// big match ring, fills up when the page opens
 function BigRing({ score, label, example, muted, title }) {
   const tone = example ? 'example' : muted ? 'muted' : matchTier(score)
   return (
@@ -83,7 +81,7 @@ function BigRing({ score, label, example, muted, title }) {
   )
 }
 
-// Grey shapes in the same layout as the page, while the job loads 
+// Grey shapes in the same layout as the page, while the job loads
 function JobDetailsLoading() {
   const line = (width, thin) => (
     <span className={thin ? 'sk sk--line sk--thin' : 'sk sk--line'} style={{ width }} />
@@ -132,7 +130,7 @@ export default function JobDetails({ preview = false }) {
   const location = useLocation()
   const [justApplied, setJustApplied] = useState(false) // applied on this visit
 
-  // opening a job from a list scrolled down → start the job page at the top
+  // opening a job from a list scrolled down -> start the job page at the top
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
   }, [id])
@@ -146,7 +144,7 @@ export default function JobDetails({ preview = false }) {
   const [applying, setApplying] = useState(false) // true while the request is being sent
   const [applyError, setApplyError] = useState('')
 
-  // Load the signed-in user, then this job. No token or a bad token → Sign In.
+  // Load the signed-in user, then this job. No token or a bad token -> Sign In.
   useEffect(() => {
     if (!localStorage.getItem('token')) {
       navigate(preview ? '/signin?role=company' : '/signin?role=jobseeker', {
@@ -167,7 +165,7 @@ export default function JobDetails({ preview = false }) {
         user = data.user
       } catch (err) {
         if (ignore) return
-        // The server answered with an error (expired / invalid token) → sign in again
+        // The server answered with an error (expired / invalid token) -> sign in again
         if (err.error) navigate(preview ? '/signin?role=company' : '/signin?role=jobseeker', { replace: true })
         else {
           setError('Could not reach the server')
@@ -187,7 +185,7 @@ export default function JobDetails({ preview = false }) {
         return
       }
 
-      // 2. A wrong id in the URL (e.g. /jobseeker/jobs/abc) → no need to ask the server
+      // 2. A wrong id in the URL (e.g. /jobseeker/jobs/abc) -> no need to ask the server
       if (!isValidId(id)) {
         setStatus('notfound')
         return
@@ -198,12 +196,11 @@ export default function JobDetails({ preview = false }) {
         const data = await api(preview ? `/jobs/mine/${id}` : `/jobs/${id}`)
         if (ignore) return
         setJob(data.job)
-        setMe(preview ? null : data.me) // no seeker in preview → no match info
+        setMe(preview ? null : data.me) // no seeker in preview -> no match info
         setStatus('ready')
       } catch (err) {
         if (ignore) return
-        // api() only gives us the error message, not the status code.
-        // The backend says "Job not found" for missing, closed and expired jobs.
+        // api() only gives the error message, so check the text
         if (err.error === 'Job not found' || err.error === 'Invalid job id') {
           setStatus('notfound')
         } else {
@@ -219,9 +216,7 @@ export default function JobDetails({ preview = false }) {
     }
   }, [id, navigate, reloadKey, preview])
 
-  // "Back" returns to the list the job was opened from (All jobs keeps its filters and page);
-  // opened some other way (a link, a refresh) → Jobs for you.
-  // In preview the "Exit preview" button takes the company back, so no back link there
+  // Back goes to the list the job was opened from, otherwise Jobs for you (none in preview)
   const from = location.state?.from
   let backLabel = 'Back to jobs'
   if (from?.startsWith('/jobseeker/jobs/all')) backLabel = 'Back to All jobs'
@@ -233,7 +228,7 @@ export default function JobDetails({ preview = false }) {
     </Link>
   )
 
-  // ---------- Loading / not found / error ----------
+  // Loading / not found / error
   if (status === 'loading') {
     return (
       <main className="container jd">
@@ -278,7 +273,7 @@ export default function JobDetails({ preview = false }) {
     )
   }
 
-  //  Values worked out from the job 
+  // Values worked out from the job
   const salary = formatSalary(job.salary)
   const left = daysLeftText(job.days_left)
   const responsibilities = splitLines(job.responsibilities)
@@ -347,7 +342,7 @@ export default function JobDetails({ preview = false }) {
         </div>
       )}
 
-      {/* ---------- Header ---------- */}
+      {/* Header */}
       <section className="jd-card jd-hero">
         <CompanyLogo job={job} className="jd-logo" />
         <div className="jd-hero__text">
@@ -405,7 +400,7 @@ export default function JobDetails({ preview = false }) {
       </section>
 
       <div className="jd-layout">
-        {/* ---------- Left: job details ---------- */}
+        {/* Left: job details */}
         <div className="jd-main">
           <section className="jd-card">
             <h2 className="jd-card__title">About the job</h2>
@@ -490,7 +485,7 @@ export default function JobDetails({ preview = false }) {
           </section>
         </div>
 
-        {/* ---------- Right: apply + company ---------- */}
+        {/* Right: apply + company */}
         <aside className="jd-side">
           <section className="jd-card jd-apply">
             {(preview || !me?.application_status) && (
@@ -517,7 +512,7 @@ export default function JobDetails({ preview = false }) {
                 </p>
               </>
             ) : me?.application_status ? (
-              // applied (just now, or before) → where to follow it
+              // applied (just now, or before) -> where to follow it
               <div className="jd-sent">
                 <div className="jd-sent__head">
                   <span className="jd-sent__icon">

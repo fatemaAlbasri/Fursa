@@ -16,14 +16,7 @@ import {
 } from '../utils/applicationFormat.js'
 import '../styles/ApplicationDetails.css'
 
-// =====================================================================
-// Application details (/jobseeker/applications/:id).
-// One application: header, timeline, a panel for its status, and the CV that was sent.
-// Data: GET /api/applications/:id → { application, history, interview, contact, feedback }
-//   interview = only while the status is interview · contact = only when accepted
-//   feedback  = only when rejected
-// Interview replies: PATCH /api/applications/:id/interview { action: 'confirm' | 'reschedule' }
-// =====================================================================
+// application details page (GET /api/applications/:id)
 
 const isValidId = (id) => Number.isInteger(Number(id)) && Number(id) > 0
 
@@ -34,7 +27,7 @@ const logoInfo = (application) => ({
   company_logo: application.logo_url
 })
 
-//  Vertical timeline 
+// Vertical timeline
 function Timeline({ application, history }) {
   return (
     <section className="ad-card">
@@ -55,14 +48,14 @@ function Timeline({ application, history }) {
   )
 }
 
-//  C · Interview 
-// The line under the buttons once the seeker can't reply any more (same wording as the backend's messages)
+// C · Interview
+// message once the seeker can't reply anymore
 const REPLY_STATE = {
   confirmed: 'You confirmed this interview.',
   reschedule_requested: 'You asked to reschedule. Wait for the new time.',
   done: 'This interview has already passed.'
 }
-// Backend "already replied" errors → the interview status they mean
+// Backend "already replied" errors -> the interview status they mean
 const ERROR_STATUS = {
   'You already confirmed this interview': 'confirmed',
   'You already asked to reschedule. Wait for the new time.': 'reschedule_requested',
@@ -168,7 +161,7 @@ function InterviewPanel({ applicationId, companyName, interview }) {
   )
 }
 
-//  E · Rejected 
+// E · Rejected
 // Bold the skill names the backend says are missing, wherever the company's reason mentions them
 function withBoldSkills(text, skills) {
   const names = skills.filter(Boolean).sort((a, b) => b.length - a.length)
@@ -215,7 +208,7 @@ function RejectedPanel({ feedback }) {
   )
 }
 
-//  The panel for the application's status 
+// The panel for the application's status
 function StatusPanel({ data }) {
   const { application, interview, contact, feedback } = data
   const company = application.company_name
@@ -267,7 +260,7 @@ function StatusPanel({ data }) {
   }
 }
 
-//  What you sent 
+// What you sent
 function SentCard({ application }) {
   return (
     <section className="ad-card">
@@ -287,8 +280,7 @@ function SentCard({ application }) {
   )
 }
 
-// Grey shapes in the same layout as the page while it loads
-// The same for every status: header, timeline, the status card and What you sent.
+// loading placeholders, same layout as the page
 function DetailsLoading() {
   const line = (width, thin) => <span className={thin ? 'sk sk--line sk--thin' : 'sk sk--line'} style={{ width }} />
   return (
@@ -348,7 +340,7 @@ export default function ApplicationDetails() {
   const [error, setError] = useState('')
   const [reloadKey, setReloadKey] = useState(0) // "Try again" bumps this to load again
 
-  // Load the signed-in user, then the application. No token or a bad token → Sign In; a company → its own home.
+  // Load the signed-in user, then the application. No token or a bad token -> Sign In; a company -> its own home.
   useEffect(() => {
     if (!localStorage.getItem('token')) {
       navigate('/signin?role=jobseeker', { replace: true })
@@ -367,7 +359,7 @@ export default function ApplicationDetails() {
         user = me.user
       } catch (err) {
         if (ignore) return
-        // The server answered with an error (expired / invalid token) → sign in again
+        // The server answered with an error (expired / invalid token) -> sign in again
         if (err.error) navigate('/signin?role=jobseeker', { replace: true })
         else {
           setError('Could not reach the server')
@@ -382,7 +374,7 @@ export default function ApplicationDetails() {
         return
       }
 
-      // 2. A wrong id in the URL (e.g. /jobseeker/applications/abc) → no need to ask the server
+      // 2. A wrong id in the URL (e.g. /jobseeker/applications/abc) -> no need to ask the server
       if (!isValidId(id)) {
         setStatus('notfound')
         return
@@ -396,8 +388,7 @@ export default function ApplicationDetails() {
         setStatus('ready')
       } catch (err) {
         if (ignore) return
-        // api() only gives us the error message, not the status code.
-        // The backend says "Application not found" for a missing id or someone else's application.
+        // api() only gives the error message, so check the text
         if (err.error === 'Application not found' || err.error === 'Invalid application id') {
           setStatus('notfound')
         } else {
@@ -419,7 +410,7 @@ export default function ApplicationDetails() {
     </Link>
   )
 
-  //  Loading / not found / error 
+  // Loading / not found / error
   if (status === 'loading') {
     return (
       <main className="container ad">
@@ -472,7 +463,7 @@ export default function ApplicationDetails() {
     <main className="container ad">
       {backLink}
 
-      {/*  Header  */}
+      {/* Header */}
       <section className="ad-card ad-header">
         <CompanyLogo job={logoInfo(application)} className="ad-logo" />
         <div className="ad-header__text">

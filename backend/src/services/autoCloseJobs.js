@@ -1,6 +1,6 @@
 const db = require('../config/db')
 
-// Closes every open job whose deadline has passed, and tells the company
+// close jobs past their deadline and notify the company
 const closeExpiredJobs = async () => {
   const { rowCount } = await db.query(
     `WITH closed AS (
@@ -20,7 +20,7 @@ const closeExpiredJobs = async () => {
   if (rowCount > 0) console.log(`Auto-closed ${rowCount} expired job(s)`)
 }
 
-// 3 days before the deadline, remind the company once
+// reminder 3 days before the deadline (only once)
 const remindDeadlines = async () => {
   await db.query(
     `INSERT INTO notifications (user_id, job_id, type, title, message)

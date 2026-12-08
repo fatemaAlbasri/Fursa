@@ -1,5 +1,4 @@
-// A row of buttons where several can be on. Click a selected one again to remove it.
-// options = [{ label, value }], value = the selected values. Styled by .choice-box / .choice in index.css.
+// row of buttons where several can be selected
 export default function ChoiceChips({ label, options, value, onChange, error }) {
   const toggle = (opt) =>
     onChange(

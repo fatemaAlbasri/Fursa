@@ -10,10 +10,7 @@ import {
   uploadCv
 } from './cvOptimizerApi.js'
 
-// Loads the signed-in job seeker and their CV review (GET /api/cv/optimizer), and holds the actions.
-// No token or a bad token → Sign In; a company → its own home; any other non-seeker → the home page.
-// Used by both optimizer pages.
-//
+// loads the seeker's CV review and holds the actions (both optimizer pages)
 // phase: 'loading' | 'error' | 'no-cv' | 'unreadable' | 'ready-to-analyse' | 'analysing' | 'ready'
 export default function useCvReview() {
   const navigate = useNavigate()
@@ -31,7 +28,7 @@ export default function useCvReview() {
 
   const toSignIn = useCallback(() => navigate('/signin?role=jobseeker', { replace: true }), [navigate])
 
-  // The review for the current CV → the matching phase. Returns true if the state could be loaded
+  // The review for the current CV -> the matching phase. Returns true if the state could be loaded
   const refresh = useCallback(async () => {
     try {
       const data = await getReview()
@@ -83,7 +80,7 @@ export default function useCvReview() {
         me = (await getMe()).user
       } catch (err) {
         if (!alive.current) return
-        // The server answered with an error (expired / invalid token) → sign in again
+        // The server answered with an error (expired / invalid token) -> sign in again
         if (err.status) return toSignIn()
         setError(err.error)
         setPhase('error')
@@ -124,9 +121,7 @@ export default function useCvReview() {
     }
   }, [toSignIn])
 
-  // PATCH a suggestion. The backend answers with the suggestion and the new score; nothing is worked out here.
-  // Only one update at a time: every card's buttons stay disabled while one is saving.
-  // Returns an error message, or null
+  // PATCH a suggestion, one at a time. returns an error message or null
   const decide = useCallback(
     async (id, status) => {
       if (saving.current) return null

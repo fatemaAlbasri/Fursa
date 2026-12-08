@@ -10,8 +10,7 @@ export default function PostJob() {
   const [saving, setSaving] = useState(false); 
   const [notice, setNotice] = useState(null);
 
-  // POST /api/jobs → { job }  (then open the new job's page)
-  // Plan limit: the backend answers 403 with a message if the plan has no active jobs left.
+  // POST /api/jobs, the backend returns 403 if the plan has no active jobs left
   const send = (form, status) => {
     if (saving) return;
     setSaving(true);

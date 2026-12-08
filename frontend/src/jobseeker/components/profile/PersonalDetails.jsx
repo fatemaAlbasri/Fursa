@@ -46,8 +46,7 @@ function validate(form) {
   return errs
 }
 
-// "Personal details": first / last name, email, phone, major, graduation status.
-// PUT /api/profile/seeker/details. Years of experience isn't on this page, so the saved value is sent back unchanged.
+// Personal details card, years of experience is sent back unchanged
 export default function PersonalDetails({ profile, onSaved }) {
   const [editing, setEditing] = useState(false)
   const [form, setForm] = useState(() => toForm(profile))

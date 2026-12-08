@@ -1,5 +1,4 @@
-// Bar above the Forgot password and Reset password cards: 1 Email → 2 Check email → 3 New password.
-// `step` = the current step (1, 2 or 3); steps up to it are teal.
+// steps bar on forgot / reset password
 const STEPS = ['Email', 'Check email', 'New password']
 
 export default function PasswordSteps({ step }) {

@@ -3,7 +3,7 @@ const path = require('path');
 const crypto = require('crypto');
 const multer = require('multer');
 
-// Files are saved in backend/uploads/<folder>/ and served at /uploads/<folder>/<file>
+// saved to backend/uploads/<folder>/, served at /uploads/<folder>/<file>
 const UPLOADS_DIR = path.join(__dirname, '..', '..', 'uploads');
 
 const RULES = {
@@ -17,7 +17,7 @@ for (const { folder } of Object.values(RULES)) {
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, path.join(UPLOADS_DIR, RULES[file.fieldname].folder)),
-  // Random name so users can't overwrite each other's files
+  // random file name so nobody overwrites someone else's file
   filename: (req, file, cb) =>
     cb(null, crypto.randomUUID() + path.extname(file.originalname).toLowerCase()),
 });
@@ -33,16 +33,16 @@ const upload = multer({
   },
 });
 
-// Public URL saved in the database for an uploaded file
+// url we save in the db
 const fileUrl = (file) => `/uploads/${RULES[file.fieldname].folder}/${file.filename}`;
 
-// Deletes uploaded files when sign up fails, so we don't keep orphans
+// delete the uploaded files if signup fails
 const removeFiles = (files) => {
   for (const file of files) fs.unlink(file.path, () => {});
 };
 
-// Disk path of a saved "/uploads/<folder>/<file>" URL, or null if it isn't one.
-// Only the base name is used, so the path can never leave that folder.
+// "/uploads/<folder>/<file>" -> path on disk, or null.
+// basename only so it can't go outside the folder
 const storedPath = (url, folder) => {
   const prefix = `/uploads/${folder}/`;
   if (typeof url !== 'string' || !url.startsWith(prefix)) return null;

@@ -9,9 +9,7 @@ import { formatDay } from '../../utils/cvFormat.js'
 // PDF / DOC badge from the file name
 const fileKind = (name = '') => (/\.docx?$/i.test(name) ? 'DOC' : 'PDF')
 
-// "My CV": current CV's name + upload date, Download and Replace CV (or Upload CV when there is none).
-// Download: GET /api/cv/file (the seeker's own current CV, original file name).
-// Replace: POST /api/cv — same rules and checks as the AI CV Optimizer (PDF / Word, max 5 MB).
+// My CV card: download or replace the current CV
 export default function CvCard({ cv, onSaved }) {
   const [notice, setNotice] = useState(null)
   const [downloading, setDownloading] = useState(false)

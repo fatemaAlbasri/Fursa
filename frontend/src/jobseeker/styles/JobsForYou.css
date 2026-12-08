@@ -1,9 +1,6 @@
-/* ===== Jobs for you (job seeker home) + All jobs =====
-   Both pages share the filters, cards and messages, so they share this file.
-   Uses the shared .card, .field, .title, .muted, .pill and .btn styles from index.css.
-   Only the extra pieces for this page live here. */
+/* Jobs for you + All jobs */
 
-/* colours used only on this page (from the wireframe) */
+/* colours used only on this page */
 .container.jfy {
   --jfy-purple: #6d4ae8;
   --jfy-purple-bg: #efeafd;
@@ -20,13 +17,13 @@
   gap: 20px;
 }
 
-/* ---------- Greeting ---------- */
+/* Greeting */
 .jfy-head .muted {
   margin-top: 4px;
   font-size: 15px;
 }
 
-/* ---------- Search + filters ---------- */
+/* Search + filters */
 .card.jfy-filters {
   display: grid;
   grid-template-columns: 2fr repeat(4, 1fr);
@@ -34,7 +31,7 @@
   padding: 16px 18px;
 }
 
-/* ---------- "Open jobs" heading ---------- */
+/* "Open jobs" heading */
 .jfy-section-head {
   display: flex;
   align-items: center;
@@ -59,7 +56,7 @@
   margin-left: 6px;
 }
 
-/* ---------- All jobs: back link, "N jobs found", Grid / List switch ---------- */
+/* All jobs: back link, "N jobs found", Grid / List switch */
 .jfy-back {
   display: inline-block;
   margin-bottom: 14px;
@@ -116,7 +113,7 @@
   box-shadow: 0 0 0 3px var(--focus);
 }
 
-/* ---------- Job cards ---------- */
+/* Job cards */
 .jfy-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -165,7 +162,7 @@ img.jfy-logo {
   background: var(--light);
   border: 1px solid var(--gray);
 }
-/* letter boxes take turns between these colours, like the wireframe */
+/* letter boxes take turns between these colours */
 .jfy-logo--1 {
   background: var(--jfy-purple);
 }
@@ -229,7 +226,7 @@ img.jfy-logo {
   margin-top: auto;
 }
 
-/* ---------- Job rows (All jobs → List view) ---------- */
+/* Job rows (All jobs -> List view) */
 .jfy-list {
   display: flex;
   flex-direction: column;
@@ -276,7 +273,7 @@ img.jfy-logo {
   white-space: nowrap;
 }
 
-/* ---------- Match ring (same look as the Company details ring) ---------- */
+/* Match ring (same look as the Company details ring) */
 .jfy-card__heading {
   flex: 1;
   min-width: 0;
@@ -303,7 +300,7 @@ img.jfy-logo {
   color: #0f6b6d;
 }
 
-/* ---------- Loading / empty / error ---------- */
+/* Loading / empty / error */
 .jfy-state {
   background: var(--white);
   border: 1px solid var(--gray);
@@ -345,7 +342,7 @@ img.jfy-logo {
   }
 }
 
-/* ---------- Smaller screens ---------- */
+/* Smaller screens */
 @media (max-width: 900px) {
   .card.jfy-filters {
     grid-template-columns: 1fr 1fr;
@@ -400,7 +397,7 @@ img.jfy-logo {
 .jfy-badge--applied { background: #EEF2F5; color: #3E5468; }
 .jfy-row__title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
-/* ===== Jobs for you, as in the wireframe (6) ===== */
+/* Jobs for you */
 .card.jfy-filters {
   grid-template-columns: 2fr repeat(4, 1fr) auto;
   align-items: end;
@@ -541,7 +538,7 @@ img.jfy-logo {
   }
 }
 
-/* ===== Jobs for you, new wireframe 6: matches list + sidebar ===== */
+/* Jobs for you: matches list + sidebar */
 .jfy-head--home {
   display: flex;
   flex-wrap: wrap;
@@ -803,7 +800,7 @@ img.jfy-logo {
   color: var(--tone);
 }
 
-/* ===== Loading: grey shapes with a soft shine moving across (wireframe 23) ===== */
+/* Loading: grey shapes with a soft shine moving across */
 @keyframes sk-shine {
   from {
     background-position: -400px 0;
@@ -1182,7 +1179,7 @@ img.jfy-logo {
   }
 }
 
-/* ===== Job rows: title line + details, whole row opens the job ===== */
+/* Job rows: title line + details, whole row opens the job */
 .jfy-match__head {
   display: flex;
   flex-wrap: wrap;
@@ -1194,9 +1191,7 @@ img.jfy-logo {
   flex-direction: column;
   gap: 6px;
 }
-/* Company · Manama · Hybrid · Deadline 1 Dec 2026
-   Every part starts with a dot; the list is pulled left by one dot and the box clips it,
-   so the dot at the start of each line is hidden, only the dots between parts show. */
+/* dot separated details, the dot at the start of each line is hidden */
 .jfy-meta {
   overflow: hidden;
   font-size: 14px;

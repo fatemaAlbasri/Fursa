@@ -2,8 +2,7 @@ import { formatJobType, formatWorkMode } from '../../shared/utils/jobFormat.js'
 import { MAJORS, LOCATIONS } from '../../company/data/jobs.js'
 import { SearchBox, FilterChips } from './FilterParts.jsx'
 
-// Search + filters box on All jobs.
-// The backend returns all open jobs, so filtering happens here in the browser (filterJobs).
+// search + filters for All jobs (filtering is done in the browser)
 
 // Values the backend allows (jobs.job_type / jobs.work_mode in schema.sql)
 const JOB_TYPES = ['full_time', 'part_time', 'internship']
@@ -12,8 +11,7 @@ const WORK_MODES = ['onsite', 'hybrid', 'remote']
 // qualified = "Only jobs I qualify for" (the switch above the results)
 export const EMPTY_FILTERS = { search: '', type: '', mode: '', field: '', location: '', qualified: false }
 
-// Field / Location menus: the usual list (same as the Post a job form) + anything else
-// a company typed in, so every choice is there even when only a few jobs are loaded
+// Field / Location options: default list + anything companies typed
 const optionsFrom = (jobs, key, usual) => {
   const known = new Set(usual.map((v) => v.toLowerCase()))
   const extra = jobs

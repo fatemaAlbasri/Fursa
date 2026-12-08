@@ -8,20 +8,20 @@ const parseId = (req) => {
   return Number.isInteger(id) && id > 0 ? id : null
 }
 
-// GET /api/applications → My applications page (seeker)
+// GET /api/applications - my applications (seeker)
 const getMyApplications = async (req, res, next) => {
   try {
     const { rows } = await db.query(
       `SELECT a.id, a.status, a.applied_at,
               j.id AS job_id, j.title, j.job_type, j.work_mode, j.location,
               c.id AS company_id, c.name AS company_name, c.logo_url,
-              -- latest time they were shortlisted (an Undo can shortlist again)
+              -- last shortlist date (undo can shortlist again)
               (SELECT MAX(changed_at) FROM application_history h
                 WHERE h.application_id = a.id AND h.to_status = 'shortlisted') AS shortlisted_at,
-              -- the interview time itself (not when it was booked)
+              -- interview date, not when it was booked
               (SELECT scheduled_at FROM interviews i
                 WHERE i.application_id = a.id ORDER BY i.id DESC LIMIT 1) AS interview_at,
-              -- accepted / rejected date (only used when the status is one of them)
+              -- accepted/rejected date
               (SELECT MAX(changed_at) FROM application_history h
                 WHERE h.application_id = a.id AND h.to_status IN ('accepted', 'rejected')) AS decided_at
          FROM applications a
@@ -41,7 +41,7 @@ const getMyApplications = async (req, res, next) => {
   }
 }
 
-// GET /api/applications/:id → one application (seeker)
+// GET /api/applications/:id (seeker)
 const getMyApplication = async (req, res, next) => {
   try {
     const appId = parseId(req)
@@ -55,10 +55,10 @@ const getMyApplication = async (req, res, next) => {
               c.phone AS company_phone, hr.email AS company_email,
               r.file_name AS cv_file_name, r.file_url AS cv_url,
               m.score,
-              -- the interview time itself (same as the list), kept after the decision
+              -- interview date, still shown after the decision
               (SELECT scheduled_at FROM interviews i
                 WHERE i.application_id = a.id ORDER BY i.id DESC LIMIT 1) AS interview_at,
-              -- for "Why you were not selected": must-have skills they don't have, then the others
+              -- missing skills for the "why you weren't selected" part, must-haves first
               COALESCE((SELECT json_agg(s.name ORDER BY s.name)
                           FROM job_skills js
                           JOIN skills s ON s.id = js.skill_id
@@ -82,14 +82,13 @@ const getMyApplication = async (req, res, next) => {
 
     const { rejection_reason, missing_required, missing_other, company_phone, company_email, ...application } = rows[0]
 
-    // Latest interview. employer_notes are private
+    // latest interview (don't send employer_notes)
     const { rows: interviews } = await db.query(
       `SELECT scheduled_at, type, location_or_link, note_to_applicant, status
          FROM interviews WHERE application_id = $1 ORDER BY id DESC LIMIT 1`,
       [appId]
     )
 
-    // Timeline 
     const { rows: history } = await db.query(
       `SELECT from_status, to_status, changed_at
          FROM application_history WHERE application_id = $1 ORDER BY changed_at, id`,
@@ -156,7 +155,6 @@ const replyToInterview = async (req, res, next) => {
 
       await client.query('UPDATE interviews SET status = $2 WHERE id = $1', [app.interview_id, move.to])
 
-      // tell the company
       const name = `${app.first_name} ${app.last_name}`
       const text = move.to === 'confirmed'
         ? `${name} confirmed the interview for ${app.title}.`

@@ -1,8 +1,6 @@
 import { EMPTY_FILTERS } from './JobFilters.jsx'
 
-// Loading / error / "no jobs" / "no match" messages shared by Jobs for you and All jobs.
-// When there are jobs to show, it shows `children` (the cards or rows) instead.
-// empty = { title, text } to say something else when `jobs` is empty
+// loading / error / empty messages, otherwise shows children
 export default function JobResults({ jobs, shown, loading, error, filters, onRetry, onClearFilters, empty, children }) {
   const filtering = JSON.stringify(filters) !== JSON.stringify(EMPTY_FILTERS)
 

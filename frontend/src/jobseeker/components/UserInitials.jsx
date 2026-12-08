@@ -3,13 +3,11 @@ import { api } from '../../shared/api.js'
 import { userInitials } from '../../shared/utils/jobFormat.js'
 import { USER_UPDATED_EVENT } from '../utils/profile.js'
 
-// "FA" for the avatar circle in the shared Navbar (<NavbarAccount avatar={<UserInitials />} />).
-// The circle itself is styled by the Navbar (.topbar__avatar in index.css).
+// user initials for the navbar avatar
 export default function UserInitials() {
   const [user, setUser] = useState(null)
 
-  // Ask the backend who is signed in. Signing in / out is handled by the page itself,
-  // so here any problem just means "show nothing".
+  // any error here just means show nothing
   useEffect(() => {
     if (!localStorage.getItem('token')) return
     let ignore = false // stops a late answer from updating after leaving the page
@@ -23,14 +21,14 @@ export default function UserInitials() {
     }
   }, [])
 
-  // The Profile page saved a new name → show the new initials without reloading
+  // The Profile page saved a new name -> show the new initials without reloading
   useEffect(() => {
     const update = (e) => setUser((current) => ({ ...current, ...e.detail }))
     window.addEventListener(USER_UPDATED_EVENT, update)
     return () => window.removeEventListener(USER_UPDATED_EVENT, update)
   }, [])
 
-  // Still loading, not signed in, or no name → nothing to show
+  // Still loading, not signed in, or no name -> nothing to show
   const initials = user ? userInitials(user.first_name, user.last_name) : ''
   if (!initials) return null
 

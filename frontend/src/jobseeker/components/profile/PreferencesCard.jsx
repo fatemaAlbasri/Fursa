@@ -22,8 +22,7 @@ function PrefPills({ values, format }) {
 // Keep the options' order (Full-time, Part-time, Internship…) whatever order they were clicked in
 const ordered = (values, options) => options.map((o) => o.value).filter((v) => values.includes(v))
 
-// "Job preferences (optional)": job types + work modes.
-// PUT /api/profile/seeker/preferences only changes these two lists; nothing else on the profile.
+// Job preferences card (PUT /api/profile/seeker/preferences)
 export default function PreferencesCard({ jobTypes, workModes, onSaved }) {
   const [editing, setEditing] = useState(false)
   const [draftTypes, setDraftTypes] = useState([])

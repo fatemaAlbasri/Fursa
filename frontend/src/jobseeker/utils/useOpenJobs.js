@@ -2,9 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../../shared/api.js'
 
-// Loads the signed-in job seeker, then all open jobs (GET /api/jobs).
-// Used by: Jobs for you and All jobs. No token or a bad token → Sign In; a company → its own home.
-// reload() = "Try again" after an error.
+// loads the seeker then all open jobs (Jobs for you + All jobs)
 export default function useOpenJobs() {
   const navigate = useNavigate()
 
@@ -32,7 +30,7 @@ export default function useOpenJobs() {
         user = data.user
       } catch (err) {
         if (ignore) return
-        // The server answered with an error (expired / invalid token) → sign in again
+        // The server answered with an error (expired / invalid token) -> sign in again
         if (err.error) navigate('/signin?role=jobseeker', { replace: true })
         else {
           setError('Could not reach the server')

@@ -33,7 +33,7 @@ const getPlans = async (req, res, next) => {
   }
 }
 
-// GET /api/plans/mine (company) 
+// GET /api/plans/mine (company)
 const getMyPlan = async (req, res, next) => {
   try {
     const { rows } = await db.query(
@@ -59,7 +59,7 @@ const getMyPlan = async (req, res, next) => {
 }
 
 // POST /api/plans/subscribe { planId, method?, emailReceipt? } (company)
-// Card details are never sent to the backend and never saved.
+// we never get or save card details
 const subscribe = async (req, res, next) => {
   const planId = Number(req.body?.planId)
   const method = req.body?.method
@@ -81,7 +81,7 @@ const subscribe = async (req, res, next) => {
       if (!plan) return { code: 404, error: 'Plan not found' }
 
       const isPaid = Number(plan.price_bhd_month) > 0
-      // nothing is paid before the admin approves the company (it can't publish jobs yet anyway)
+      // can't pay until the admin approves (they can't publish anyway)
       if (isPaid && company.status !== 'approved') {
         return {
           code: 403,
@@ -103,7 +103,7 @@ const subscribe = async (req, res, next) => {
         return { code: 409, error: `You are already on the ${plan.name} plan` }
       }
 
-      // moving to a smaller plan: the open jobs must fit in it
+      // downgrading: their open jobs have to fit the new limit
       if (plan.max_active_jobs !== null) {
         const { rows } = await client.query(
           `SELECT COUNT(*)::int AS count FROM jobs
@@ -118,7 +118,7 @@ const subscribe = async (req, res, next) => {
         }
       }
 
-      // only one active subscription (one_active_subscription index)
+      // only one active subscription allowed
       if (current[0]) {
         await client.query("UPDATE subscriptions SET status = 'cancelled' WHERE id = $1", [current[0].id])
       }
@@ -128,7 +128,7 @@ const subscribe = async (req, res, next) => {
         plan,
         method
       })
-      // the plan picked at sign up is now chosen (or replaced by another one)
+      // clear the plan they requested at signup
       await client.query('UPDATE companies SET requested_plan_id = NULL WHERE id = $1', [company.id])
       return { plan, subscription, payment }
     })
@@ -143,7 +143,7 @@ const subscribe = async (req, res, next) => {
       payment: result.payment && paymentOut(result.payment)
     })
 
-    // "Email me the receipt" (ticked by default in the wireframe)
+    // receipt email (checked by default)
     if (result.payment && req.body?.emailReceipt !== false) {
       emailReceipt(req.user.id, result.payment)
     }
@@ -152,7 +152,7 @@ const subscribe = async (req, res, next) => {
   }
 }
 
-// GET /api/plans/payments (any signed-in user) → receipts, newest first
+// GET /api/plans/payments - receipts, newest first (any logged in user)
 const getPayments = async (req, res, next) => {
   try {
     const { rows } = await db.query(

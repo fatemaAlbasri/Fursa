@@ -1,5 +1,4 @@
-/* Job form — shared by Post a job and Edit job.
-   Cards, fields, pills, the BHD box and buttons come from shared/styles/index.css. */
+/* job form (Post a job + Edit job) */
 .jf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); align-items: start; }
 /* stacked: Job details on top, Requirements under it, both full width */
 .jf-grid--stacked { grid-template-columns: 1fr; }
@@ -19,7 +18,7 @@
 .jf-choices { display: flex; flex-direction: column; gap: var(--gap); }
 .jf-choices .field { flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 
-/* skills: one full-width row each — chip on the left, Must-have tick box + × on the right */
+/* skills: one full-width row each - chip on the left, Must-have tick box + × on the right */
 .jf-skills { display: flex; flex-direction: column; gap: 6px; max-height: 130px; overflow-y: auto; padding-right: 2px; }
 .jf-skill {
   display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%;
@@ -51,7 +50,7 @@
   .jf-skills { max-height: none; }
 }
 
-/* ===== Edit job look (edit prop) ===== */
+/* Edit job look (edit prop) */
 .jf-grid--edit .card { padding: 22px 24px; }
 .jf-grid--edit .jf-step { font-size: 17px; }
 .jf-grid--edit .jf-choices .field__label { margin-bottom: 2px; }
@@ -79,7 +78,7 @@
 .btn.jf-cancel { background: var(--white); border-color: var(--line); color: var(--navy); padding: 12px 24px; }
 .btn.jf-cancel:hover { background: var(--bg); }
 .jf-grid--edit .btn--primary { padding: 12px 28px; }
-/*  Save button while saving  */
+/* Save button while saving */
 .jf-submit { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .jf-submit:disabled { opacity: .85; cursor: progress; } /* stay readable, not faded like other disabled buttons */
 

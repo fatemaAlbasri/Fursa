@@ -6,7 +6,7 @@ const FALLBACK_MODEL = process.env.GEMINI_FALLBACK_MODEL || 'gemini-flash-lite-l
 
 const nullable = (schema) => ({ anyOf: [schema, { type: 'null' }] })
 
-// The exact JSON shape Gemini must return
+// json format we want back from gemini
 function schema(majors, statuses) {
   return {
     type: 'object',
@@ -63,7 +63,7 @@ ${text}
 </cv>`
 }
 
-// Sends one request and returns the JSON answer, or throws
+// one request, returns parsed json or throws
 async function generateJson(contents, systemInstruction, responseJsonSchema, extraConfig, model = MODEL) {
   const response = await ai.models.generateContent({
     model,
@@ -77,7 +77,7 @@ async function generateJson(contents, systemInstruction, responseJsonSchema, ext
   return JSON.parse(response.text)
 }
 
-// Returns the extracted profile, or throws (cvParser then falls back to rules)
+// returns the profile or throws (cvParser uses the rules instead)
 const extractWithAi = (text, options) =>
   generateJson(prompt(text, options), SYSTEM, schema(options.majors, options.statuses),{
     temperature: 0,
@@ -85,7 +85,7 @@ const extractWithAi = (text, options) =>
   })
 
 
-// AI CV Optimizer: Gemini only writes the suggestions; the score comes from the rules in cvStrength.js
+// CV optimizer: gemini writes the suggestions, the score is from cvStrength.js
 const REVIEW_SCHEMA = {
   type: 'object',
   additionalProperties: false,
@@ -159,13 +159,13 @@ ${text}
 </cv>`
 }
 
-// There are no rules to fall back on here, so when Gemini is busy or hangs,
-// try again and then use a lighter model. Each try is limited so the user isn't left waiting
+// no fallback here, so if gemini is busy or slow we retry
+// and then switch to a lighter model. each try has a timeout
 const REVIEW_TIMEOUT_MS = 45000
 const REVIEW_MODELS = [MODEL, MODEL, FALLBACK_MODEL]
 const isOurMistake = (err) => err.status >= 400 && err.status < 500 && err.status !== 429
 
-// temperature 0: the same CV should get about the same marks every time
+// temperature 0 so the same CV gets similar results
 async function reviewCvWithAi(text, options) {
   let lastError
   for (const [attempt, model] of REVIEW_MODELS.entries()) {
@@ -184,7 +184,7 @@ async function reviewCvWithAi(text, options) {
   throw lastError
 }
 
-// Turns text into a 1536-number vector, in the format pgvector reads
+// text -> 1536 number vector (pgvector format)
 async function embedText(text) {
   const response = await ai.models.embedContent({
     model: 'gemini-embedding-001',

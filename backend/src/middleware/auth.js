@@ -5,16 +5,15 @@ if (!process.env.JWT_SECRET) {
   throw new Error('JWT_SECRET is missing.');
 }
 
-// Creates the token sent to the frontend after sign up / sign in / password change.
-// tv = the user's token_version: logout, password change and reset add 1, so older tokens stop working
+// makes the jwt we send after signup / signin / password change
+// tv = token_version, it goes up on logout/password change/reset so old tokens die
 function signToken(user, version = 0) {
   return jwt.sign({ id: user.id, role: user.role, tv: version }, process.env.JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRES_IN || '7d',
   });
 }
 
-// Use on any route that needs a logged-in user.
-// Reads "Authorization: Bearer <token>" and puts { id, role } on req.user
+// reads the Bearer token and sets req.user = { id, role }
 async function requireAuth(req, res, next) {
   const [type, token] = (req.headers.authorization || '').split(' ');
   if (type !== 'Bearer' || !token) {
@@ -30,19 +29,19 @@ async function requireAuth(req, res, next) {
 
   try {
     const { rows } = await db.query('SELECT token_version FROM users WHERE id = $1', [payload.id]);
-    // Tokens made before token_version existed have no tv: they count as version 0
+    // old tokens from before we added tv count as 0
     if (!rows[0] || rows[0].token_version !== (payload.tv ?? 0)) {
       return res.status(401).json({ error: 'Session expired, please sign in again' });
     }
   } catch (err) {
-    return next(err); // database problem: a server error, not a sign-in problem
+    return next(err); // db error -> 500, not a login problem
   }
 
   req.user = { id: payload.id, role: payload.role };
   next();
 }
 
-// Use after requireAuth, e.g. router.post('/', requireAuth, requireRole('employer'), ...)
+// use after requireAuth, e.g. router.post('/', requireAuth, requireRole('employer'), ...)
 function requireRole(...roles) {
   return (req, res, next) => {
     if (!roles.includes(req.user.role)) {

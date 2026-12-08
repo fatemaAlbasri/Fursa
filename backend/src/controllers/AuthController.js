@@ -10,7 +10,7 @@ const { skillIds } = require('../services/skills')
 const { isEmail, clean, toList, JOB_TYPES, WORK_MODES, pickList, toPhone, toCrNumber } = require('../utils/fields')
 const { PLAN_COLUMNS } = require('../services/planPayment')
 
-// The frontend says 'jobseeker' / 'company', the database says 'seeker' / 'employer'
+// frontend uses jobseeker/company, db uses seeker/employer
 const ROLES = {
   jobseeker: 'seeker',
   seeker: 'seeker',
@@ -18,7 +18,7 @@ const ROLES = {
   employer: 'employer'
 }
 
-// Public user info returned to the frontend (never the password hash)
+// user data we send to the frontend (no password hash!)
 async function loadUser(id) {
   const { rows } = await db.query(
     `SELECT u.id, u.first_name, u.last_name, u.email, u.role, c.id AS company_id, c.name AS company_name,
@@ -35,7 +35,7 @@ async function loadUser(id) {
     company_id, company_name, company_status, company_rejection_reason, company_cr_number, company_logo_url,
     requested_plan_id, requested_plan_name, ...user
   } = rows[0]
-  // status: 'pending' (waiting for the admin) | 'approved' | 'rejected' → only approved companies can publish jobs
+  // pending / approved / rejected, only approved can publish
   return user.role === 'employer'
     ? {
         ...user,
@@ -45,8 +45,8 @@ async function loadUser(id) {
           status: company_status,
           rejection_reason: company_rejection_reason,
           cr_number: company_cr_number,
-          logo_url: company_logo_url, // shown in the Profile circle of the top bar
-          // the paid plan picked at sign up, to pay for once approved (null = none)
+          logo_url: company_logo_url, // for the avatar in the navbar
+          // plan they picked at signup and still need to pay for (null if none)
           requested_plan: requested_plan_id ? { id: requested_plan_id, name: requested_plan_name } : null
         }
       }
@@ -64,7 +64,7 @@ function validateAccount(body, errors) {
 const EMAIL_TAKEN = 'An account with this email already exists'
 const NAME_TAKEN = 'A company with this name already exists'
 
-// Is the email / company name already used? → { email?, companyName? } messages
+// check if email / company name are taken, returns { email?, companyName? }
 async function takenFields(email, companyName) {
   const taken = {}
   if (isEmail(email)) {
@@ -108,7 +108,7 @@ async function createSeeker(client, userId, body, phone, skills, cv) {
     ]
   )
 
-  // Links the seeker's skills. New skill names are added to the skills list
+  // save the seeker's skills (adds new ones to the skills table)
   const ids = await skillIds(client, skills)
   await client.query(
     `INSERT INTO seeker_skills (seeker_id, skill_id) SELECT $1, unnest($2::int[])`,
@@ -125,10 +125,10 @@ async function createSeeker(client, userId, body, phone, skills, cv) {
   return null
 }
 
-// The company starts on the plan it chose: a paid plan is paid for here, in the same step (simulated card)
-// The company starts as 'pending': it can sign in and save drafts, and publishes once the admin approves it.
-// Nothing is paid before that: every company starts on Free, and a paid plan picked here is kept in
-// requested_plan_id so the company can pay for it after it's approved.
+// company signup:
+// starts as pending, can log in and save drafts, can publish after admin approval.
+// everyone starts on Free, if they picked a paid plan we save it in
+// requested_plan_id and they pay after getting approved
 async function createCompany(client, userId, phone, crNumber, body, logo, plan) {
   const isPaid = Number(plan.price_bhd_month) > 0
   const { rows } = await client.query(
@@ -202,7 +202,7 @@ async function signup(req, res, next) {
     if (!plan) errors.plan = 'Unknown plan'
   }
 
-  // same email / company name → shown under that field, together with the other errors
+  // taken email / company name show under their fields with the other errors
   try {
     const taken = await takenFields(clean(body.email), role === 'employer' ? clean(body.companyName) : '')
     for (const [field, msg] of Object.entries(taken)) errors[field] ??= msg
@@ -244,10 +244,9 @@ async function signup(req, res, next) {
     await client.query('COMMIT')
 
     const user = await loadUser(userId)
-    // a new account starts at token_version 0
     res.status(201).json({ token: signToken(user, 0), user })
 
-    // Read the CV and score the seeker after answering, so sign up doesn't wait for it
+    // parse the CV and score in the background so signup is fast
     if (role === 'seeker') {
       const cvRead = resumeId
         ? saveParsedCv(resumeId, userId, req.files.cv[0].path).catch((err) =>
@@ -311,7 +310,7 @@ async function signin(req, res, next) {
   }
 }
 
-// The logged-in user (frontend calls this on page load)
+// current user (called on page load)
 async function me(req, res, next) {
   try {
     const user = await loadUser(req.user.id)
@@ -343,13 +342,13 @@ async function forgotPassword(req, res, next) {
     )
     const found = rows[0]
     if (found) {
-      // Only the newest link works: cancel any older unused ones
+      // cancel old unused reset links, only the latest one should work
       await db.query(
         'UPDATE password_resets SET used_at = now() WHERE user_id = $1 AND used_at IS NULL',
         [found.id]
       )
 
-      // The email gets the raw token, the database only keeps its hash
+      // we only store the hash, the raw token goes in the email
       const token = crypto.randomBytes(32).toString('hex')
       await db.query(
         `INSERT INTO password_resets (user_id, token_hash, expires_at)
@@ -384,7 +383,7 @@ async function forgotPassword(req, res, next) {
   }
 }
 
-// After taking the token from the link in the email
+// user clicked the link in the email
 async function resetPassword(req, res, next) {
   const token = clean(req.body.token)
   const password = req.body.password
@@ -421,7 +420,7 @@ async function resetPassword(req, res, next) {
     }
 
     const hash = await bcrypt.hash(password, 10)
-    // +1 token_version: every token made before the reset stops working
+    // bump token_version so old tokens stop working
     await client.query(
       'UPDATE users SET password_hash = $1, token_version = token_version + 1 WHERE id = $2',
       [hash, rows[0].user_id]
@@ -466,7 +465,7 @@ async function changePassword(req, res, next) {
     }
 
     const hash = await bcrypt.hash(newPassword, 10)
-    // +1 token_version signs out every other device; this device gets a new token below
+    // bump token_version to log out other devices, this one gets a new token
     const { rows: updated } = await db.query(
       `UPDATE users SET password_hash = $1, token_version = token_version + 1
         WHERE id = $2 RETURNING id, role, token_version`,
@@ -504,7 +503,7 @@ async function deleteAccount(req, res, next) {
     }
 
     await client.query('BEGIN')
-    // The user's uploaded files (every CV they uploaded, or the company logo), read before the rows go
+    // get their files (CVs or logo) before deleting the rows
     const { rows: files } = await client.query(
       `SELECT file_url AS url, 'cv' AS folder FROM resumes WHERE seeker_id = $1
        UNION ALL
@@ -513,8 +512,8 @@ async function deleteAccount(req, res, next) {
     )
     await client.query('DELETE FROM payments WHERE user_id = $1', [req.user.id])
     await client.query('DELETE FROM users WHERE id = $1', [req.user.id])
-    // A file another record still points to is shared: keep it. Checked after the delete,
-    // inside the transaction, so only references that will remain count.
+    // if another row still uses the file don't delete it. checked after the delete
+    // inside the transaction so we only count what's left
     const urls = [...new Set(files.map((f) => f.url))]
     const { rows: stillUsed } = urls.length
       ? await client.query(
@@ -526,7 +525,7 @@ async function deleteAccount(req, res, next) {
       : { rows: [] }
     await client.query('COMMIT')
 
-    // Files are removed only after the commit, so a failed delete never loses a file
+    // delete files after commit so we don't lose files if something fails
     const shared = new Set(stillUsed.map((r) => r.url))
     const paths = new Set(
       files.filter((f) => !shared.has(f.url)).map((f) => storedPath(f.url, f.folder)).filter(Boolean)
@@ -534,7 +533,7 @@ async function deleteAccount(req, res, next) {
     removeFiles([...paths].map((p) => ({ path: p })))
 
     res.json({ message: 'Your account has been deleted' })
-    // Confirmation email, sent after answering: a failed email never undoes the delete
+    // send the email after responding, if it fails the account is still deleted
     sendMail({
       to: rows[0].email,
       subject: 'Your Fursa account has been deleted',
@@ -550,7 +549,7 @@ async function deleteAccount(req, res, next) {
   }
 }
 
-// +1 token_version: this token and every other token of this user stop working (all devices)
+// bump token_version = logout from all devices
 async function logout(req, res, next) {
   try {
     await db.query('UPDATE users SET token_version = token_version + 1 WHERE id = $1', [req.user.id])
@@ -560,8 +559,8 @@ async function logout(req, res, next) {
   }
 }
 
-// POST /api/auth/signup/check { email, companyName? } → { fields } (empty = both free)
-// Lets company sign up warn on step 1, before choosing a plan and paying.
+// POST /api/auth/signup/check { email, companyName? } - returns { fields }, empty if both are free
+// so the company signup can show the error on step 1 before picking a plan
 async function checkSignup(req, res, next) {
   try {
     const fields = await takenFields(clean(req.body?.email), clean(req.body?.companyName))

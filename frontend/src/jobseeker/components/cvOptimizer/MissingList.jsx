@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { pointsLabel } from '../../utils/cvFormat.js'
 
-// Ticks are only kept in this browser, per review. Only short codes made from each item are stored,
-// never the CV or the advice text itself.
+// ticks are saved in this browser only (short codes, not the CV text)
 const storageKey = (reviewId) => `cvo-checked-${reviewId}`
 
 function itemCode(item) {
@@ -20,9 +19,7 @@ function readChecked(reviewId) {
   }
 }
 
-// "What only you can add": what the CV is still missing, from review.missing.
-// variant "grid" (optimizer page, 3 columns) or "list" (Advanced report, 1 column).
-// Give it key={review.id} so a new review starts with its own ticks.
+// "What only you can add" list. pass key={review.id} so each review has its own ticks
 export default function MissingList({ reviewId, items, variant = 'grid' }) {
   const [checked, setChecked] = useState(() => readChecked(reviewId))
 

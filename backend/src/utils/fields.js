@@ -1,8 +1,8 @@
-// Small helpers to read and check form fields (used by sign up and profile)
+// helpers for reading/validating form fields (signup + profile)
 const isEmail = (v) => /^\S+@\S+\.\S+$/.test(v)
 const clean = (v) => (typeof v === 'string' ? v.trim() : '')
 
-// FormData sends arrays as repeated fields ("skills"=a, "skills"=b) or one JSON string
+// FormData sends arrays as repeated fields or as one JSON string
 function toList(value) {
   if (Array.isArray(value)) return value
   if (typeof value !== 'string' || !value.trim()) return []
@@ -22,7 +22,7 @@ const pickList = (value, allowed) => [
   ...new Set(toList(value).map(clean).filter((v) => allowed.includes(v)))
 ]
 
-// Phone is optional. "+973 3XXX XXXX" → "+9733XXXXXXX"; just "+973" means empty
+// phone is optional. "+973 3XXX XXXX" -> "+9733XXXXXXX", just "+973" = empty
 function toPhone(value) {
   const digits = clean(value).replace(/\s/g, '').replace(/^\+973/, '')
   if (!digits) return { phone: null }
@@ -30,7 +30,7 @@ function toPhone(value) {
   return { phone: '+973' + digits }
 }
 
-// Bahrain Commercial Registration (CR) number: "123456" or "123456-1"
+// bahrain CR number: "123456" or "123456-1"
 const toCrNumber = (value) => {
   const cr = clean(value).replace(/\s/g, '')
   if (!cr) return { error: 'Required' }

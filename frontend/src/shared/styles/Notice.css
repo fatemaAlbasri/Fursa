@@ -1,4 +1,4 @@
-/* Message bar : green = success, red = error */
+/* Message bar: green = success, red = error */
 .notice {
   display: flex;
   align-items: center;

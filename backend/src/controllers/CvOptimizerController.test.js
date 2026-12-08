@@ -38,9 +38,7 @@ const {
 
 const controller = require('./CvOptimizerController')
 
-// ==========================================
-// GET REVIEW
-// ==========================================
+// ---- getReview ----
 
 describe('CvOptimizerController - getReview', () => {
   let req
@@ -130,7 +128,6 @@ describe('CvOptimizerController - getReview', () => {
           strengthScore: 70,
           isAdvanced: false,
           suggestions: [],
-          // Shown before paying, so the user knows what the rewrites can and can't do
           potentialScore: 80,
           reachableScore: 86
         })
@@ -151,9 +148,7 @@ describe('CvOptimizerController - getReview', () => {
   })
 })
 
-// ==========================================
-// CREATE REVIEW - BASIC CASES
-// ==========================================
+// ---- createReview basic ----
 
 describe('CvOptimizerController - createReview', () => {
   let req
@@ -259,9 +254,7 @@ describe('CvOptimizerController - createReview', () => {
   })
 })
 
-// ==========================================
-// CREATE REVIEW - DATABASE TRANSACTION
-// ==========================================
+// ---- createReview transaction ----
 
 describe('createReview - database transaction', () => {
   let req
@@ -304,7 +297,6 @@ describe('createReview - database transaction', () => {
   beforeEach(() => {
     jest.clearAllMocks()
 
-    // Reset mock implementations to prevent test interference
     db.query.mockReset()
     db.connect.mockReset()
     reviewCv.mockReset()
@@ -343,11 +335,11 @@ describe('createReview - database transaction', () => {
 
     client.query
       .mockResolvedValueOnce({}) // BEGIN
-      .mockResolvedValueOnce({}) // Lock resume
-      .mockResolvedValueOnce({ rows: [] }) // Check existing review
-      .mockResolvedValueOnce({ rows: [{ id: 20 }] }) // Insert review
-      .mockResolvedValueOnce({}) // First suggestion
-      .mockResolvedValueOnce({}) // Second suggestion
+      .mockResolvedValueOnce({}) // lock resume
+      .mockResolvedValueOnce({ rows: [] }) // existing review?
+      .mockResolvedValueOnce({ rows: [{ id: 20 }] }) // insert review
+      .mockResolvedValueOnce({}) // suggestion 1
+      .mockResolvedValueOnce({}) // suggestion 2
       .mockResolvedValueOnce({}) // COMMIT
 
     await controller.createReview(req, res, next)
@@ -362,10 +354,10 @@ describe('createReview - database transaction', () => {
 
     expect(suggestionCalls).toHaveLength(2)
 
-    // First suggestion is free preview
+    // first one is free
     expect(suggestionCalls[0][1][6]).toBe(true)
 
-    // Second suggestion is locked
+    // second one locked
     expect(suggestionCalls[1][1][6]).toBe(false)
 
     expect(res.status).toHaveBeenCalledWith(201)
@@ -383,9 +375,9 @@ describe('createReview - database transaction', () => {
 
     client.query
       .mockResolvedValueOnce({}) // BEGIN
-      .mockResolvedValueOnce({}) // Lock resume
-      .mockResolvedValueOnce({ rows: [] }) // Check existing review
-      .mockRejectedValueOnce(error) // Insert review
+      .mockResolvedValueOnce({}) // lock resume
+      .mockResolvedValueOnce({ rows: [] }) // existing review?
+      .mockRejectedValueOnce(error) // insert review fails
       .mockResolvedValueOnce({}) // ROLLBACK
 
     await controller.createReview(req, res, next)

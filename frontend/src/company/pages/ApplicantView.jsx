@@ -459,7 +459,7 @@ function ApplicantPage() {
       })
     )
 
-  // "Position filled?" → close the job right here (same request as the job page)
+  // "Position filled?" -> close the job right here (same request as the job page)
   const closeJob = async () => {
     setClosing(true)
     setError('')

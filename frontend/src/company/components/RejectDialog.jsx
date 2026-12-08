@@ -5,9 +5,7 @@ import { WarningIcon, XIcon } from '../../shared/components/icons.jsx'
 import '../../shared/styles/ConfirmDialog.css'
 import '../styles/RejectDialog.css'
 
-// One reason for everyone, sent to each applicant with their notification.
-// PATCH /api/jobs/mine/:jobId/applicants { ids, status: 'rejected', reason, notify: true }
-// onDone(result) gets { updated, skipped } from the backend.
+// one reject reason sent to every selected applicant
 
 const REASONS = ['Missing a must-have skill', 'Not enough experience', 'Position filled', 'Other']
 
@@ -75,7 +73,7 @@ export default function RejectDialog({ open, jobId, ids, sub, allNotQualified, o
         aria-labelledby="rj-title"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* red icon , title , close */}
+        {/* red icon, title, close */}
         <div className="rj-head">
           <span className="rj-icon" aria-hidden="true">
             <WarningIcon />

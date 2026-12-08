@@ -3,22 +3,22 @@ const { renderAdminReport } = require('../services/adminReportPdf')
 const { toCsv, sendCsv } = require('../utils/csv')
 const { sendMail } = require('../config/mailer')
 
-// pg returns COUNT/SUM as strings
+// pg gives counts back as strings
 const num = (v) => Number(v) || 0
 
-// Start date for each period filter (whitelist, so it is safe inside SQL)
+// start date per period, fixed list so it's safe to put in the sql
 const PERIOD_START = {
   month:     "date_trunc('month', now())",
   '3months': "date_trunc('month', now()) - INTERVAL '2 months'",
   year:      "date_trunc('year', now())"
 }
 
-// Everything on the Overview page; period ('month' | '3months' | 'year') only changes the revenue split
+// overview page data. period only affects the revenue part
 async function loadOverview(periodQuery) {
   const period = PERIOD_START[periodQuery] ? periodQuery : 'month'
   const since = PERIOD_START[period]
   const [cards, signups, appStatus, jobTypes, industries, revenue] = await Promise.all([
-    // 1) Top cards
+    // top cards
     db.query(`
       SELECT
         (SELECT COUNT(*) FROM users WHERE role = 'seeker') AS seekers,
@@ -45,7 +45,7 @@ async function loadOverview(periodQuery) {
            AND paid_at <  date_trunc('month', now())) AS revenue_last_month
     `),
 
-    // 2) New sign-ups per month, last 6 months (empty months show 0)
+    // signups per month for the last 6 months (0 for empty months)
     db.query(`
       SELECT to_char(m.month, 'Mon') AS month,
              COUNT(u.id) FILTER (WHERE u.role = 'seeker')   AS seekers,
@@ -60,7 +60,7 @@ async function loadOverview(periodQuery) {
        ORDER BY m.month
     `),
 
-    // 3) Applications by status (fixed order, 0 if none)
+    // applications by status
     db.query(`
       SELECT s.status, COUNT(a.id) AS count
         FROM unnest(ARRAY['applied','shortlisted','interview','accepted','rejected'])
@@ -70,7 +70,7 @@ async function loadOverview(periodQuery) {
        ORDER BY s.ord
     `),
 
-    // 4) Active jobs by type
+    // active jobs by type
     db.query(`
       SELECT t.type, COUNT(j.id) AS count
         FROM unnest(ARRAY['full_time','internship','part_time'])
@@ -81,7 +81,7 @@ async function loadOverview(periodQuery) {
        ORDER BY t.ord
     `),
 
-    // 5) Top industries by number of posted jobs
+    // top industries by number of jobs
     db.query(`
       SELECT c.industry,
              COUNT(DISTINCT c.id) AS companies,
@@ -93,7 +93,7 @@ async function loadOverview(periodQuery) {
        LIMIT 4
     `),
 
-    // 6) Revenue split for the chosen period
+    // revenue for the selected period
     db.query(`
       SELECT
         COUNT(DISTINCT user_id) FILTER (WHERE item = 'plan')                  AS plan_companies,
@@ -151,7 +151,7 @@ async function loadOverview(periodQuery) {
   }
 }
 
-// GET /api/admin/overview?period= → top cards + charts
+// GET /api/admin/overview?period=
 const getOverview = async (req, res, next) => {
   try {
     res.json(await loadOverview(req.query.period))
@@ -160,7 +160,7 @@ const getOverview = async (req, res, next) => {
   }
 }
 
-// GET /api/admin/report?period= → the same numbers as the Overview page, as a PDF
+// GET /api/admin/report?period= - same as overview but as a pdf
 const downloadReport = async (req, res, next) => {
   try {
     const data = await loadOverview(req.query.period)
@@ -175,25 +175,23 @@ const downloadReport = async (req, res, next) => {
 }
 const PAGE_SIZE = 10
 
-// Page number from ?page= (1 if missing or wrong)
 const readPage = (req) => Math.max(1, parseInt(req.query.page, 10) || 1)
 
-// "noor" → "%noor%" for ILIKE, or null when there is no search
 const readSearch = (req) => {
   const q = (req.query.q || '').trim()
   return q ? `%${q}%` : null
 }
 
-// Every seeker with a CV flag and application count, filtered by search ($1)
+// all seekers with cv flag + number of applications ($1 = search)
 const SEEKERS_CTE = `
   WITH s AS (
     SELECT u.id, u.first_name, u.last_name, u.email, u.created_at,
            sp.major, sp.graduation_status,
            EXISTS (SELECT 1 FROM resumes r WHERE r.seeker_id = u.id) AS has_cv,
-           -- had any of their CVs reviewed by the AI CV Optimizer (same rule as the top card)
+           -- used the CV optimizer on any of their CVs
            EXISTS (SELECT 1 FROM cv_reviews cr JOIN resumes r ON r.id = cr.resume_id
                     WHERE r.seeker_id = u.id) AS used_optimizer,
-           -- paid for the Advanced report (same rule as the "Bought the Advanced report" card)
+           -- paid for the advanced report
            EXISTS (SELECT 1 FROM payments p
                     WHERE p.user_id = u.id AND p.item = 'advanced_cv_report' AND p.status = 'paid') AS bought_advanced,
            (SELECT COUNT(*) FROM applications a WHERE a.seeker_id = u.id) AS applications
@@ -215,7 +213,7 @@ const getSeekers = async (req, res, next) => {
     const page = readPage(req)
 
     const [cards, tabs, list] = await Promise.all([
-      // 1) Top cards (whole platform, not affected by search)
+      // top cards (whole platform, search doesn't affect them)
       db.query(`
         SELECT
           (SELECT COUNT(*) FROM users WHERE role = 'seeker') AS seekers,
@@ -226,7 +224,7 @@ const getSeekers = async (req, res, next) => {
              WHERE item = 'advanced_cv_report' AND status = 'paid') AS bought_report
       `),
 
-      // 2) Count per tab (follows the search)
+      // tab counts (with search)
       db.query(`${SEEKERS_CTE}
         SELECT COUNT(*) AS all,
                COUNT(*) FILTER (WHERE used_optimizer)     AS optimizer,
@@ -234,7 +232,7 @@ const getSeekers = async (req, res, next) => {
           FROM s
       `, [search]),
 
-      // 3) One page of rows for the chosen tab
+      // rows for this page
       db.query(`${SEEKERS_CTE}
         SELECT * FROM s
          WHERE $2 = 'all'
@@ -278,7 +276,7 @@ const getSeekers = async (req, res, next) => {
     next(err)
   }
 }
-// Every company with its current plan, jobs and applicants, filtered by search ($1)
+// all companies with plan, jobs and applicants ($1 = search)
 const COMPANIES_CTE = `
   WITH c AS (
     SELECT co.id, co.name, co.logo_url, co.industry, co.location,
@@ -299,7 +297,6 @@ const COMPANIES_CTE = `
   )
 `
 
-// How many companies are on each plan
 const PLAN_COUNTS = `${COMPANIES_CTE}
   SELECT COUNT(*) AS all,
          COUNT(*) FILTER (WHERE status = 'pending') AS pending,
@@ -309,7 +306,7 @@ const PLAN_COUNTS = `${COMPANIES_CTE}
     FROM c
 `
 
-// 'pending' = waiting for the admin to approve them; the others are the plans
+// pending = not approved yet, the rest are plans
 const COMPANY_TABS = ['all', 'pending', 'Free', 'Starter', 'Growth']
 const companyTabFilter = `($2 = 'all' OR ($2 = 'pending' AND status = 'pending') OR plan = $2)`
 
@@ -329,11 +326,11 @@ const getCompanies = async (req, res, next) => {
     const page = readPage(req)
 
     const [cards, tabs, list] = await Promise.all([
-      // 1) Top cards: whole platform (no search)
+      // top cards (no search)
       db.query(PLAN_COUNTS, [null]),
-      // 2) Count per tab: follows the search
+      // tab counts (with search)
       db.query(PLAN_COUNTS, [search]),
-      // 3) One page of rows for the chosen plan
+      // rows for this page
       db.query(`${COMPANIES_CTE}
         SELECT * FROM c
          WHERE ${companyTabFilter}
@@ -374,8 +371,8 @@ const getCompanies = async (req, res, next) => {
   }
 }
 
-// Every posted job (drafts hidden), filtered by search ($1)
-// active = open and deadline not passed, closed = closed by hand or expired
+// all posted jobs, no drafts ($1 = search)
+// active = open and before deadline, closed = closed or expired
 const JOBS_CTE = `
   WITH jb AS (
     SELECT j.id, j.title, j.job_type, j.created_at, j.deadline,
@@ -400,7 +397,7 @@ const getJobs = async (req, res, next) => {
     const page = readPage(req)
 
     const [tabs, list] = await Promise.all([
-      // 1) Count per tab (follows the search)
+      // tab counts (with search)
       db.query(`${JOBS_CTE}
         SELECT COUNT(*) AS all,
                COUNT(*) FILTER (WHERE status = 'active') AS active,
@@ -408,7 +405,7 @@ const getJobs = async (req, res, next) => {
           FROM jb
       `, [search]),
 
-      // 2) One page of rows for the chosen tab
+      // rows for this page
       db.query(`${JOBS_CTE}
         SELECT * FROM jb
          WHERE $2 = 'all' OR status = $2
@@ -443,8 +440,8 @@ const getJobs = async (req, res, next) => {
   }
 }
 
-// ---------- CSV exports ----------
-// Same tab + search as the list page, but every row (no pages)
+// ===== csv exports =====
+// same filters as the list pages but all rows
 
 const STATUS_LABELS = { pending: 'Waiting for review', approved: 'Approved', rejected: 'Not approved' }
 const TYPE_LABELS = { full_time: 'Full-time', part_time: 'Part-time', internship: 'Internship' }
@@ -527,9 +524,9 @@ const exportJobs = async (req, res, next) => {
   }
 }
 
-// ---------- Company verification ----------
+// ===== company verification =====
 
-// The company's HR user hears about the decision in the app and by email
+// notify the company HR user (in app + email)
 async function tellCompany(client, company, title, message) {
   await client.query(
     `INSERT INTO notifications (user_id, type, title, message) VALUES ($1, 'account', $2, $3)`,
@@ -545,7 +542,7 @@ The Fursa team` })
     .catch((err) => console.error('Company review email failed:', err.message))
 }
 
-// Locks the company row and returns it with its HR user's email, or null
+// lock the company row, returns it with the HR email (or null)
 async function loadCompanyForReview(client, req) {
   const id = Number(req.params.id)
   if (!Number.isInteger(id) || id <= 0) return null
@@ -561,8 +558,8 @@ async function loadCompanyForReview(client, req) {
   return rows[0] || null
 }
 
-// PATCH /api/admin/companies/:id/approve → the company can publish jobs (from pending or rejected)
-// PATCH /api/admin/companies/:id/reject { reason } → it can't (only from pending; the reason is shown to the company)
+// PATCH /api/admin/companies/:id/approve - works from pending or rejected
+// PATCH /api/admin/companies/:id/reject { reason } - only from pending, company sees the reason
 const reviewCompany = (decision) => async (req, res, next) => {
   const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : ''
   if (decision === 'rejected' && !reason) {

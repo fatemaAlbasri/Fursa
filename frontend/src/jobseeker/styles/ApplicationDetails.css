@@ -1,13 +1,4 @@
-/* ===== Application details (job seeker) =====
-   Header, vertical timeline, one panel for the application's status, and "What you sent".
-   Uses the shared .btn styles from index.css and the shared StatusPill.
-   Every class here starts with "ad-". Rules that change a shared class (.container, .btn)
-   use two classes, because index.css loads after this file and would win otherwise.
-
-   Classes the page puts together:
-     ad-timeline--{status}                  → the application's status (colours the current step)
-     ad-tl--{state}                         → done | current | next | accepted | rejected (from timelineSteps())
-     ad-panel--{status}                     → applied | shortlisted | interview | accepted | rejected */
+/* Application details (job seeker), classes start with "ad-" */
 
 /* colours used only on this page (status colours = the same as the status pills) */
 .container.ad {
@@ -23,7 +14,7 @@
   --ad-error-line: #f5c2bd;
 }
 
-/* page body: narrower than the lists, like the wireframe */
+/* page body: narrower than the lists */
 .container.ad {
   max-width: 920px;
   display: flex;
@@ -41,7 +32,7 @@
   color: var(--teal-hover);
 }
 
-/* ---------- White box used by the header, timeline and What you sent ---------- */
+/* White box used by the header, timeline and What you sent */
 .ad-card {
   background: var(--white);
   border: 1px solid var(--gray);
@@ -56,7 +47,7 @@
   margin-bottom: 14px;
 }
 
-/* ---------- Header: logo, job, status ---------- */
+/* Header: logo, job, status */
 .ad-header {
   display: flex;
   align-items: center;
@@ -84,7 +75,7 @@
   padding: 7px 16px;
 }
 
-/* ---------- Logo box (CompanyLogo with className "ad-logo") ---------- */
+/* Logo box (CompanyLogo with className "ad-logo") */
 .ad-logo {
   width: 56px;
   height: 56px;
@@ -113,7 +104,7 @@ img.ad-logo {
   background: var(--navy);
 }
 
-/* ---------- Two columns: timeline | status panel + What you sent ---------- */
+/* Two columns: timeline | status panel + What you sent */
 .ad-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.07fr);
@@ -126,7 +117,7 @@ img.ad-logo {
   gap: 18px;
 }
 
-/* ---------- Vertical timeline ---------- */
+/* Vertical timeline */
 .ad-timeline {
   --current: var(--teal); /* colour of the current step, set from the status below */
   list-style: none;
@@ -216,7 +207,7 @@ img.ad-logo {
   color: var(--error);
 }
 
-/* ---------- Status panel (right column, coloured by status) ---------- */
+/* Status panel (right column, coloured by status) */
 .ad-panel {
   border: 1px solid;
   border-radius: 16px;
@@ -243,7 +234,7 @@ img.ad-logo {
   align-self: flex-start;
 }
 
-/* A · Applied — light teal */
+/* A · Applied - light teal */
 .ad-panel--applied {
   background: #eaf6f6;
   border-color: #c4e3e3;
@@ -256,7 +247,7 @@ img.ad-logo {
   color: var(--slate);
 }
 
-/* B · Shortlisted — light blue */
+/* B · Shortlisted - light blue */
 .ad-panel--shortlisted {
   background: #e3f2fc;
   border-color: #a9d6f2;
@@ -266,7 +257,7 @@ img.ad-logo {
   color: #075985;
 }
 
-/* C · Interview — light purple, with the date / time / where / type boxes and the two buttons */
+/* C · Interview - light purple, with the date / time / where / type boxes and the two buttons */
 .ad-panel--interview {
   background: #f3f0ff;
   border-color: #d6cdf7;
@@ -336,7 +327,7 @@ img.ad-logo {
   color: var(--ad-interview);
 }
 
-/* D · Accepted — light green */
+/* D · Accepted - light green */
 .ad-panel--accepted {
   background: #e6f7ee;
   border-color: #a6e0c3;
@@ -346,7 +337,7 @@ img.ad-logo {
   color: var(--ad-accepted);
 }
 
-/* E · Rejected — light red, with "Improve my CV with AI" */
+/* E · Rejected - light red, with "Improve my CV with AI" */
 .ad-panel--rejected {
   background: #fef4f3;
   border-color: var(--ad-error-line);
@@ -356,7 +347,7 @@ img.ad-logo {
   color: #9b1c13;
 }
 
-/* ---------- What you sent ---------- */
+/* What you sent */
 .ad-file {
   display: flex;
   align-items: center;
@@ -403,7 +394,7 @@ a.ad-file:hover .ad-file__name {
   color: var(--teal-hover);
 }
 
-/* ---------- Loading / not found / error ---------- */
+/* Loading / not found / error */
 .ad-state {
   background: var(--white);
   border: 1px solid var(--gray);
@@ -431,7 +422,7 @@ a.ad-file:hover .ad-file__name {
 .ad-state--error h2 {
   color: var(--error);
 }
-/* Loading: grey shapes of the page (the .sk shapes are in JobsForYou.css)*/
+/* Loading: grey shapes of the page (the .sk shapes are in JobsForYou.css) */
 .ad-loading {
   display: flex;
   flex-direction: column;
@@ -476,7 +467,7 @@ a.ad-file:hover .ad-file__name {
   border-radius: 12px;
 }
 
-/* ---------- Smaller screens ---------- */
+/* Smaller screens */
 /* one column: timeline first, then the status panel and What you sent */
 @media (max-width: 760px) {
   .ad-layout {

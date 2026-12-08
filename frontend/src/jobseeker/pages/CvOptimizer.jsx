@@ -13,12 +13,11 @@ import DownloadButton from '../components/cvOptimizer/DownloadButton.jsx'
 import UploadButton from '../components/cvOptimizer/UploadButton.jsx'
 import '../styles/CvOptimizer.css'
 
-// AI CV Optimizer (wireframe 8): CV strength, the free suggestion, the locked Advanced report,
-// what only the seeker can add, and the CV itself on the right.
+// AI CV Optimizer page
 
 const MISSING_SHOWN = 4 // "Show all N tips" opens the rest
 
-// "AI is working" (wireframe 23): steps tick off while the review runs
+// "AI is working": steps tick off while the review runs
 const AI_STEPS = ['Reading your CV', 'Checking your skills and wording', 'Writing suggestions']
 
 function Analysing({ fileName }) {
@@ -59,7 +58,7 @@ function Analysing({ fileName }) {
   )
 }
 
-// ---------- Before there is a review: no CV, unreadable CV, ready to review, reviewing ----------
+// Before there is a review: no CV, unreadable CV, ready to review, reviewing
 function PreReview({ cv, onNotice }) {
   const { phase, fileName, analyseError, analyse, upload } = cv
 
@@ -172,14 +171,14 @@ export default function CvOptimizer() {
     )
   }
 
-  // ---------- The review ----------
+  // The review
   const free = review.suggestions.find((s) => !s.locked && s.isFreePreview)
   const locked = review.suggestions.filter((s) => s.locked)
   const count = review.improvementsFound
   const reviewedOn = `${review.resume.fileName} · reviewed ${formatDay(review.createdAt)}`
   const missing = allMissing ? review.missing : review.missing.slice(0, MISSING_SHOWN)
 
-  // A line's "1 suggestion →": open its card here, or in the Advanced report
+  // A line's "1 suggestion ->": open its card here, or in the Advanced report
   function jumpTo(id) {
     const card = document.getElementById(`cvo-s-${id}`)
     if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' })
@@ -204,7 +203,7 @@ export default function CvOptimizer() {
       {head}
       {noticeBar}
 
-      {/* ---------- CV strength: now → with our rewrites → if you add what's missing ---------- */}
+      {/* CV strength: now -> with our rewrites -> if you add what's missing */}
       <Panel title="Your CV strength" sub={`Based on ${reviewedOn}`} action={unlockButton} aria-label="CV score">
         <div className="cvo-rings">
           <StrengthRing score={review.currentScore} label="Now" />
@@ -220,7 +219,7 @@ export default function CvOptimizer() {
       </Panel>
 
       <div className="cvo-cols cvo-cols--opt">
-        {/* ---------- Left: free suggestion, Advanced report, what only you can add ---------- */}
+        {/* Left: free suggestion, Advanced report, what only you can add */}
         <div className="cvo-col">
           {free && (
             <Panel title="AI suggestion" sub="Your free preview · accept it to update your CV">
@@ -238,8 +237,7 @@ export default function CvOptimizer() {
             <Panel title="No rewrites needed" sub="Your CV is already well worded. See below for what you could add." />
           )}
 
-          {/* only when there is something in it: unlocked, or suggestions still locked
-              (with just the free suggestion there is nothing to pay for, so no card) */}
+          {/* only when there's something to unlock */}
           {(review.isAdvanced || locked.length > 0) && (
             <Panel title="Advanced report" sub="Every suggestion, a full rewrite and a comparison with strong CVs">
               {review.isAdvanced ? (
@@ -298,7 +296,7 @@ export default function CvOptimizer() {
           )}
         </div>
 
-        {/* ---------- Right: the CV ---------- */}
+        {/* Right: the CV */}
         <div className="cvo-col">
           <CvPreview
             review={review}

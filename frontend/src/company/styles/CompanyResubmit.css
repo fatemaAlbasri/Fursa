@@ -1,5 +1,4 @@
-/* /company/review: fix the company details and send them again.
-   Cards, grid and buttons come from the company profile (Profile.css + CompanyProfile.css). */
+/* company review page, cards and buttons come from the profile styles */
 .rs {
   display: flex;
   flex-direction: column;

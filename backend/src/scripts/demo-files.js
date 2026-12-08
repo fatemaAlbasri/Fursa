@@ -1,8 +1,8 @@
-// Writes the demo files on THIS computer, without changing the database.
-// The database is shared, but backend/uploads/ is not in git, so after pulling run once:
+// creates the demo files locally, doesn't touch the db.
+// uploads/ isn't in git so after pulling run:
 //   node src/scripts/demo-files.js
-// It writes the company logos to uploads/logos and makes a PDF (from the CV text saved
-// in the database) for every CV that has no file here. Files that already exist are kept.
+// writes the logos to uploads/logos and makes PDFs from the CV text in the db
+// for CVs without a file. skips files that already exist
 require('dotenv').config()
 const fs = require('fs')
 const path = require('path')
@@ -13,7 +13,7 @@ const LOGOS = require('./demo-logos')
 
 const isBullet = (line) => /^\s*[-•]\s/.test(line)
 
-// A title line right after bullets ("Course Project - ...") starts a new block in the PDF
+// title line after bullets ("Course Project - ...") starts a new block
 function tidy(text) {
   const out = []
   for (const line of text.replace(/\n-- \d+ of \d+ --\s*$/, '').split('\n')) {

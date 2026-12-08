@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react'
 
-// match score circle, used in the applicants list and the applicant page
-// byScore: color by score (red / orange / green) instead of always teal
-// thickness: ring width, default 5
+// match score ring (byScore = red / orange / green instead of teal)
 
 export default function ScoreRing({
   score,

@@ -14,7 +14,7 @@ const COMPARISON_LABELS = {
   one_page: 'One page, clear headings'
 }
 
-// pdf-parse leaves page markers like "-- 1 of 2 --" in parsed_text
+// pdf-parse adds "-- 1 of 2 --" page markers
 const PAGE_MARKER = /^\s*-- \d+ of (\d+) --\s*$/gm
 
 function cleanCvText(text) {
@@ -26,13 +26,13 @@ function cleanCvText(text) {
 
 function isOnePage(text) {
   const pages = [...text.matchAll(PAGE_MARKER)].map((m) => Number(m[1]))
-  // Word files have no markers, so go by length
+  // word files don't have markers so use length
   return pages.length ? Math.max(...pages) === 1 : text.split(/\s+/).length <= 600
 }
 
 const hasWorkLink = (text) => /github\.com|gitlab\.com|behance\.net|dribbble\.com|portfolio/i.test(text)
 
-// Where a sentence copied from the CV is, allowing for different spacing and line breaks
+// find a sentence from the CV even if spacing / line breaks are different
 function findInCv(text, quote) {
   const pattern = quote.trim().split(/\s+/).map(escapeRegex).join('\\s+')
   const match = new RegExp(pattern, 'i').exec(text)
@@ -45,7 +45,7 @@ function headingLines(text) {
 
 const splitLayout = (value) => value.split(LAYOUT_SEPARATOR).map((h) => h.trim()).filter(Boolean)
 
-// A layout change must be the CV's own headings in a different order
+// reorder has to use the CV's own headings
 function validLayout(text, before, after) {
   const from = splitLayout(before).map((h) => h.toLowerCase())
   const to = splitLayout(after).map((h) => h.toLowerCase())
@@ -58,8 +58,8 @@ function validLayout(text, before, after) {
   )
 }
 
-// Returns what the rewrite claims that the CV doesn't say, or null if it's all in the CV.
-// The AI is told never to add anything; this makes sure of it.
+// returns anything in the rewrite that's not in the CV, or null.
+// we tell the AI not to add stuff but this double checks it
 function findAddedFact(after, section, cvText, knownSkills, before = '') {
   const skillIsIn = (text, skill) => {
     const shortForms = SAME_SKILL[skill.toLowerCase()] || []
@@ -67,12 +67,12 @@ function findAddedFact(after, section, cvText, knownSkills, before = '') {
   }
   const skillIsInCv = (skill) => skillIsIn(cvText, skill)
 
-  // A project line may only name the tools it already names: the skills list doesn't say where each tool was used
+  // project lines can only mention tools they already mention
   if (section === 'projects') {
     const claimed = knownSkills.find((s) => hasWord(after, s) && !skillIsIn(before, s))
     if (claimed) return claimed
   }
-  // A short form in the rewrite is the same skill as its full name in the CV
+  // short form = full name (JS = JavaScript)
   const isInCv = (word) => {
     if (hasWord(cvText, word)) return true
     return Object.entries(SAME_SKILL).some(
@@ -82,26 +82,26 @@ function findAddedFact(after, section, cvText, knownSkills, before = '') {
     )
   }
 
-  // Compared as whole numbers, so 300+ in the CV counts as 300 but 30 doesn't
+  // compare whole numbers so 300+ matches 300 but not 30
   const findNumbers = (value) => value.match(/\d+(?:[.,]\d+)*/g) || []
   const cvNumbers = new Set(findNumbers(cvText))
   const number = findNumbers(after).find((n) => !cvNumbers.has(n))
   if (number) return number
 
-  // Student or graduate has to match what the CV says, though "finished university" can become graduate
+  // student/graduate must match the CV ("finished university" -> graduate is ok)
   if (hasWord(after, 'student') && !hasWord(cvText, 'student')) return 'student'
   if (hasWord(after, 'graduate') && hasWord(cvText, 'student') && !hasWord(cvText, 'graduate')) return 'graduate'
 
   const skill = knownSkills.find((s) => hasWord(after, s) && !skillIsInCv(s))
   if (skill) return skill
 
-  // Hyphens split words, so "JavaScript-based" is checked as "JavaScript" and "based"
+  // split on hyphens, "JavaScript-based" -> "JavaScript" + "based"
   const words = [...after.matchAll(/[A-Za-z][A-Za-z0-9+#]*(?:[./][A-Za-z0-9+#]+)*/g)]
   for (const { 0: word, index } of words) {
     if (isInCv(word)) continue
-    // A skills list is only names, so every word has to come from the CV
+    // skills list: every word must be in the CV
     if (section === 'skills' && !/^(and|courses|skills)$/i.test(word)) return word
-    // Elsewhere, look for names: a capital mid-sentence, or an odd one anywhere (AWS, GraphQL)
+    // otherwise check names (capitals mid sentence, or things like AWS, GraphQL)
     const before = after.slice(0, index)
     const startsSentence = index === 0 || /[.:!?·•\n(]\s*$/.test(before) || /(^|\n)\s*[-–*▪]\s*$/.test(before)
     const oddCapitals = /[A-Z0-9]/.test(word.slice(1))
@@ -114,7 +114,7 @@ const drop = (s, why) => console.warn(`CV suggestion dropped (${s.section}): ${w
 const HELPING = /\b(helped|assisted|supported|contributed)\b/i
 const LINE_BULLET = /^[•\-*–▪·]\s*/
 
-// Keeps only suggestions we can stand behind
+// filter out bad suggestions
 function checkSuggestions(aiSuggestions, cvText, knownSkills) {
   const taken = []
   const kept = []
@@ -132,7 +132,7 @@ function checkSuggestions(aiSuggestions, cvText, knownSkills) {
     } else {
       const added = findAddedFact(after, s.section, cvText, knownSkills, before)
       if (added) { drop(s, `adds "${added}", which is not in the CV`); continue }
-      // "Helped configure routers" can't become "Configured routers": that claims more than they did
+      // "Helped configure routers" -> "Configured routers" is not allowed, it overclaims
       if (HELPING.test(before) && !HELPING.test(after)) { drop(s, 'makes helping sound like doing it alone'); continue }
 
       if (before) {
@@ -141,8 +141,8 @@ function checkSuggestions(aiSuggestions, cvText, knownSkills) {
         if (taken.some((t) => found.start < t.end && t.start < found.end)) { drop(s, 'overlaps another'); continue }
         if (found.text.toLowerCase() === after.toLowerCase()) { drop(s, 'changes nothing'); continue }
         taken.push(found)
-        before = found.text // exact wording, so the frontend can highlight it
-        // Keep the line's bullet, which Gemini often leaves out
+        before = found.text // exact text so the frontend can highlight it
+        // add the bullet back, gemini usually drops it
         const bullet = before.match(LINE_BULLET)
         if (bullet && !LINE_BULLET.test(after)) after = bullet[0] + after
       } else if (!['summary', 'skills'].includes(s.section) || kept.some((k) => k.section === s.section && !k.before)) {
@@ -156,8 +156,8 @@ function checkSuggestions(aiSuggestions, cvText, knownSkills) {
   return kept
 }
 
-// A suggestion is worth what it adds to the score once applied. One that lowers the score is dropped.
-// A rewording the rules can't see is worth 0 points, but is still useful, so it stays
+// suggestion value = how much it raises the score. if it lowers it we drop it.
+// 0 points is ok, the rules just can't see the improvement
 function addPoints(suggestions, text, startScore, scoreOptions) {
   const applied = []
   const kept = []
@@ -166,7 +166,7 @@ function addPoints(suggestions, text, startScore, scoreOptions) {
     const row = { section: s.section, before_text: s.before, after_text: s.after, status: 'accepted' }
     const next = scoreCv(applySuggestions(text, [...applied, row]), scoreOptions).total
     if (next < score) { drop(s, `lowers the score from ${score} to ${next}`); continue }
-    // The rules decide what a good order is, so a reorder that adds nothing is only a matter of taste
+    // reorder that adds nothing is just preference
     if (s.section === 'layout' && next === score) { drop(s, 'reorder adds nothing'); continue }
     applied.push(row)
     kept.push({ ...s, points: next - score })
@@ -175,7 +175,7 @@ function addPoints(suggestions, text, startScore, scoreOptions) {
   return kept
 }
 
-// Reviews a CV: AI writes the feedback; the checks and the score are done here
+// CV review: AI writes the feedback, checks + score are done here
 async function reviewCv(rawText, { major }) {
   const text = cleanCvText(rawText)
   const knownSkills = await knownSkillNames()
@@ -184,7 +184,7 @@ async function reviewCv(rawText, { major }) {
   const issues = findIssues(text, scoreOptions)
   const aiOptions = { major, issues, today: new Date().toISOString().slice(0, 10) }
 
-  // When there are problems to fix but none came back, ask once more
+  // problems exist but no suggestions came back, try one more time
   let aiSuggestions = []
   let checked = []
   for (let attempt = 0; attempt < 2 && !checked.length; attempt++) {
@@ -194,7 +194,7 @@ async function reviewCv(rawText, { major }) {
     if (!issues.length && !aiSuggestions.length) break
   }
 
-  // Never save a review that wrongly says the CV has nothing to improve
+  // don't save a review saying there's nothing to fix when there is
   if ((issues.length || aiSuggestions.length) && !checked.length) throw new Error('No usable suggestions came back')
 
   const current = scoreCv(text, scoreOptions)
@@ -212,7 +212,7 @@ function moveSections(text, before, after) {
   const lines = text.split('\n')
   const key = (line) => line.trim().replace(/:$/, '').toLowerCase()
   const from = splitLayout(before).map((h) => h.toLowerCase())
-  // Every section ends at the next heading, so moving two of them doesn't drag the sections after them along
+  // each section ends at the next heading so swapping two doesn't move the others
   const starts = lines
     .map((line, i) => (i > 0 && (isHeading(line) || from.includes(key(line))) ? i : -1))
     .filter((i) => i !== -1)
@@ -221,7 +221,7 @@ function moveSections(text, before, after) {
   const listed = sections.filter((s) => from.includes(headingOf(s)))
   if (listed.length !== from.length) return text
 
-  // The listed sections swap places in the new order; the others stay where they are
+  // swap the listed sections, others stay
   const byHeading = new Map(listed.map((s) => [headingOf(s), s]))
   const order = splitLayout(after).map((h) => byHeading.get(h.toLowerCase()))
   let next = 0
@@ -230,7 +230,7 @@ function moveSections(text, before, after) {
   return [top, ...reordered].filter(Boolean).join('\n\n')
 }
 
-// A new section goes before the first heading, or at the end if there are none
+// new section goes before the first heading (or at the end if none)
 function addSection(text, title, body) {
   if (title === 'Skills') return `${text}\n\n${title}\n${body}`
   const lines = text.split('\n')
@@ -239,7 +239,7 @@ function addSection(text, title, body) {
   return [...lines.slice(0, first), title, body, '', ...lines.slice(first)].join('\n')
 }
 
-// The CV text with the accepted suggestions applied
+// CV text with accepted suggestions applied
 function applySuggestions(rawText, suggestions) {
   let text = cleanCvText(rawText)
   const accepted = suggestions.filter((s) => s.status === 'accepted')
@@ -252,7 +252,7 @@ function applySuggestions(rawText, suggestions) {
     }
     const found = findInCv(text, s.before_text)
     if (!found) continue
-    // A line that becomes the summary needs a heading if the CV has none
+    // add a heading if the CV doesn't have a summary one
     const needsHeading = s.section === 'summary' && !text.split('\n').some((line) => headingType(line) === 'summary')
     text = text.slice(0, found.start) + (needsHeading ? 'Summary\n' : '') + s.after_text + text.slice(found.end)
   }
@@ -269,7 +269,7 @@ async function scoreAcceptedSuggestions(rawText, suggestions) {
   }).total
 }
 
-// What the seeker has to add themselves. Worked out from the CV each time, so it needs no AI and isn't saved
+// stuff the seeker has to add themselves. calculated each time, no AI, not saved
 async function missingContent(rawText) {
   const text = cleanCvText(rawText)
   return findMissing(text, {
@@ -279,8 +279,8 @@ async function missingContent(rawText) {
   })
 }
 
-// The CV once every suggestion is used: what is still missing and how it compares.
-// The report shows these next to the "after all changes" score, so they must not ask for what a rewrite already adds
+// CV with all suggestions applied: what's still missing + comparison.
+// shown next to the "after" score so it shouldn't ask for things a rewrite already fixed
 async function afterAllChanges(rawText, suggestions) {
   const text = applySuggestions(rawText, suggestions.map((s) => ({ ...s, status: 'accepted' })))
   const knownSkills = await knownSkillNames()
@@ -292,10 +292,10 @@ async function afterAllChanges(rawText, suggestions) {
   }
 }
 
-// The score the CV can reach: every rewrite, plus what only the job seeker can add.
-// Each tip's points are its best case ("up to +20"), and people rarely get every tip in full,
-// so only part of them counts, and no CV is shown as reaching more than REACH_MAX.
-// Never lower than the score after the rewrites.
+// max score they can get: all rewrites + what they add themselves.
+// tip points are the best case ("up to +20") and people rarely get all of it,
+// so we only count part of it and cap it at REACH_MAX.
+// never lower than the score after rewrites
 const REACH_SHARE = 0.8
 const REACH_MAX = 98
 const reachableScore = (potential, missingAfter) => {

@@ -1,7 +1,7 @@
 import { SearchIcon, XIcon } from '../../shared/components/icons.jsx'
 import '../styles/FilterParts.css'
 
-// Pieces of the search + filters boxes on All jobs and Companies 
+// Pieces of the search + filters boxes on All jobs and Companies
 
 // Search box with a magnifier, and an × to empty it once something is typed
 export function SearchBox({ id, label, placeholder, value, onChange, onClear }) {
@@ -29,8 +29,7 @@ export function SearchBox({ id, label, placeholder, value, onChange, onClear }) 
   )
 }
 
-// "Filters: [web ×] [Manama ×] … Clear all" — shown only while something is switched on.
-// chips = [{ key, label }], onRemove(key), onClearAll()
+// active filter chips + Clear all
 export function FilterChips({ chips, onRemove, onClearAll }) {
   if (chips.length === 0) return null
   return (

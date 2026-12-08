@@ -1,4 +1,4 @@
-// Password rules shown under "New password". The first three are required (same as the wireframe).
+// Password rules shown under "New password". The first three are required.
 const RULES = [
   { key: 'length', label: 'At least 8 characters' },
   { key: 'number', label: 'One number' },

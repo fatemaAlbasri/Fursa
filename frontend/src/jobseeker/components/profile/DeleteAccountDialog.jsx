@@ -6,11 +6,7 @@ import { ButtonSpinner } from '../../../shared/components/Loading.jsx'
 import { CheckIcon, InfoIcon, TrashIcon, WarningIcon, XIcon } from '../../../shared/components/icons.jsx'
 import { errorText } from './ProfileParts.jsx'
 
-// "Delete your account?" pop-up (wireframes 21 and 22): what will be deleted, a softer way out
-// ("log out instead" / "change your plan instead"), the password, Keep my account / Delete my account.
-// Then "Your account has been deleted".
-// DELETE /api/auth/profile/account { password }; the backend also emails a confirmation.
-// The job seeker texts are the defaults; the company profile passes its own.
+// delete account pop-up (DELETE /api/auth/profile/account), the company passes its own texts
 
 const SEEKER_LOST = [
   'Your profile, phone number and job preferences',

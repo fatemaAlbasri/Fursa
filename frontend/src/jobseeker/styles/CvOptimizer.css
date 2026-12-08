@@ -1,7 +1,4 @@
-/*  AI CV Optimizer (free page) + Advanced CV report 
-   Both pages share this file. Every class starts with "cvo-". Uses the shared tokens and .btn styles
-   from index.css. Rules that change a shared class (.container, .btn) use two classes, because
-   index.css loads after this file and would win otherwise. */
+/* AI CV Optimizer + Advanced report, classes start with "cvo-" */
 
 .container.cvo {
   --cvo-red: #c0392b;
@@ -21,7 +18,7 @@
   padding-bottom: 48px;
 }
 
-/*  Text helpers  */
+/* Text helpers */
 .cvo-muted {
   color: var(--slate);
   font-size: 13.5px;
@@ -76,7 +73,7 @@
   color: var(--white);
 }
 
-/*  Buttons  */
+/* Buttons */
 .btn.cvo-btn-accent {
   background: var(--accent);
   color: var(--navy);
@@ -104,7 +101,7 @@
   padding: 13px 18px;
 }
 
-/*  Page head  */
+/* Page head */
 .cvo-head {
   display: flex;
   align-items: center;
@@ -160,7 +157,7 @@
   flex-shrink: 0;
 }
 
-/*  Cards  */
+/* Cards */
 .cvo-card {
   background: var(--card-bg);
   border: var(--card-border);
@@ -251,7 +248,7 @@
   margin-top: 4px;
 }
 
-/*  Loading / message cards  */
+/* Loading / message cards */
 .cvo-state {
   align-items: center;
   text-align: center;
@@ -289,7 +286,7 @@
   }
 }
 
-/*  Two columns  */
+/* Two columns */
 .cvo-cols {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -304,7 +301,7 @@
   min-width: 0;
 }
 
-/*  Your CV  */
+/* Your CV */
 .cvo-cv__head {
   display: flex;
   align-items: baseline;
@@ -449,7 +446,7 @@
   background: var(--cvo-green-bg);
 }
 
-/*  Suggestion card  */
+/* Suggestion card */
 .cvo-sugg {
   gap: 12px;
   transition: border-color 0.15s, background 0.15s;
@@ -573,7 +570,7 @@
   color: var(--slate);
 }
 
-/*  Locked list / unlocked card  */
+/* Locked list / unlocked card */
 .cvo-locked {
   gap: 6px;
 }
@@ -625,7 +622,7 @@
   align-self: flex-start;
 }
 
-/*  What only you can add  */
+/* What only you can add */
 .cvo-add__head {
   display: flex;
   align-items: flex-end;
@@ -725,7 +722,7 @@
   text-decoration: line-through;
 }
 
-/*  Comparison  */
+/* Comparison */
 .cvo-compare {
   gap: 8px;
 }
@@ -783,7 +780,7 @@
   padding-top: 4px;
 }
 
-/*  Smaller screens  */
+/* Smaller screens */
 @media (max-width: 960px) {
   .cvo-cols {
     grid-template-columns: minmax(0, 1fr);
@@ -831,7 +828,7 @@
   }
 }
 
-/*  AI CV Optimizer */
+/* AI CV Optimizer */
 .cvo {
   gap: 22px;
 }
@@ -986,7 +983,7 @@
 .cvo-rewrites .cvo-sugg {
   scroll-margin-top: calc(var(--nav-h, 72px) + 24px);
 }
-/* "Show all 7 tips" on the left, "Upload a new CV →" on the right */
+/* "Show all 7 tips" on the left, "Upload a new CV ->" on the right */
 .cvo-add__foot {
   display: flex;
   flex-wrap: wrap;
@@ -1006,7 +1003,7 @@
   transition: stroke-dasharray 0.5s ease;
 }
 
-/* "5 more suggestions are in the Advanced report · Unlock →" */
+/* "5 more suggestions are in the Advanced report · Unlock ->" */
 .cvo-lockrow {
   display: flex;
   align-items: center;
@@ -1374,7 +1371,7 @@
   align-self: center; /* centred under the button, like everything else in this card */
 }
 
-/*  Payment: Advanced CV report */
+/* Payment: Advanced CV report */
 .cvp-back {
   align-self: flex-start;
 }

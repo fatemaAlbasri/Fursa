@@ -11,7 +11,7 @@ export const MAJORS = [
 ]
 export const STATUSES = ['Graduated', 'Final year student', 'Student']
 
-// [{ label: 'Full-time', value: 'full_time' }, ...] — the values the backend accepts (utils/fields.js)
+// [{ label: 'Full-time', value: 'full_time' }, ...] - the values the backend accepts (utils/fields.js)
 const toOptions = (labels) => Object.entries(labels).map(([value, label]) => ({ label, value }))
 export const JOB_TYPE_OPTIONS = toOptions(JOB_TYPES)
 export const WORK_MODE_OPTIONS = toOptions(WORK_MODES)
